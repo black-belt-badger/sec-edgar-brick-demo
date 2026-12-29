@@ -1,0 +1,41 @@
+cabal-version: 1.12
+
+-- This file has been generated from package.yaml by hpack version 0.39.6.
+--
+-- see: https://github.com/sol/hpack
+
+name:           sec-edgar-brick-demo
+version:        0.0.0.0
+synopsis:       Standalone workspace for an offline SEC EDGAR Brick walkthrough
+description:    A starting point for learning how to follow an offline filing from the list to its details.
+category:       Education
+homepage:       https://github.com/black-belt-badger/sec-edgar-brick-demo#readme
+bug-reports:    https://github.com/black-belt-badger/sec-edgar-brick-demo/issues
+author:         Marek Dudek
+maintainer:     Marek Dudek
+license:        MIT
+license-file:   LICENSE
+build-type:     Simple
+tested-with:
+    GHC == 9.10.3
+extra-source-files:
+    README.md
+    package.yaml
+    stack.yaml
+    stack.yaml.lock
+    ci/verify.sh
+
+source-repository head
+  type: git
+  location: https://github.com/black-belt-badger/sec-edgar-brick-demo
+
+executable sec-edgar-brick-demo
+  main-is: Main.hs
+  other-modules:
+      Paths_sec_edgar_brick_demo
+  hs-source-dirs:
+      app
+  ghc-options: -Wall -Wcompat
+  build-depends:
+      base ==4.20.*
+  default-language: Haskell2010

@@ -1,0 +1,23 @@
+name: sec-edgar-brick-demo
+version: 0.0.0.0
+github: black-belt-badger/sec-edgar-brick-demo
+license: MIT
+author: Marek Dudek
+maintainer: Marek Dudek
+synopsis: Standalone workspace for an offline SEC EDGAR Brick walkthrough
+description: A starting point for learning how to follow an offline filing from the list to its details.
+category: Education
+tested-with: GHC == 9.10.3
+extra-source-files:
+  - README.md
+  - package.yaml
+  - stack.yaml
+  - stack.yaml.lock
+  - ci/verify.sh
+executables:
+  sec-edgar-brick-demo:
+    source-dirs: app
+    main: Main.hs
+    ghc-options: -Wall -Wcompat
+    dependencies:
+      - base >= 4.20 && < 4.21
