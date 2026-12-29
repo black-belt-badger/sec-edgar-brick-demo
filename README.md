@@ -7,6 +7,14 @@ service connection, credentials or sibling checkout requirements.
 Use the [existing filing browser and plain summary](https://github.com/black-belt-badger/sec-edgar-demo)
 for the current release. This project has no scheduled release.
 
+## Design research
+
+[Finding the right EDGAR filing with fewer keys](docs/filing-ergonomics.md) compares
+keyboard workflows, records what the existing browser shows at different terminal
+sizes and proposes a single-list preview. The [field test](docs/filing-field-test.md)
+uses synthetic filings to check whether readers can distinguish an original
+from an amendment and hand over the right reference.
+
 ## Run locally
 
 Use Stack 3.11.1 with LTS 24.67 and GHC 9.10.3. The first build may download

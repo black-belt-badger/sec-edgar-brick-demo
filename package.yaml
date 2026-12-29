@@ -10,6 +10,8 @@ category: Education
 tested-with: GHC == 9.10.3
 extra-source-files:
   - README.md
+  - docs/filing-ergonomics.md
+  - docs/filing-field-test.md
   - package.yaml
   - stack.yaml
   - stack.yaml.lock
