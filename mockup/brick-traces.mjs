@@ -45,6 +45,8 @@ for (const [width, height] of [[40, 10], [80, 16], [132, 15]]) {
   for (const [name, steps] of Object.entries(traces)) {
     await runBrick(width, height, async test => {
       const { session } = test;
+      assert.deepEqual(session.activeStateIds(), ['browse', 'amendment']);
+      assert.deepEqual(session.snapshot(), { query: '', selected: 'amendment' });
       await compare(test, width, name);
       for (const [key, leaf, draft = ''] of steps) {
         await test.press(key);

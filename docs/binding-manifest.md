@@ -321,3 +321,17 @@ the exit status and the terminal that the calling shell receives.
 
 Run `bash mockup/terminal-test.sh --generated` and `node mockup/brick-traces.mjs`
 after setup and build. [Shared exit contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/d4a2288c28020c07b56f4d01985ff9046a3f3bba/README.md#normal-quit-and-ctrlc)
+
+### Starting the filing browser
+
+The native executable prints its overview with no arguments or with
+`--help`. Only `--browse` enters Brick. An unknown option prints usage to stderr and exits 1.
+`./play --generated` opens the reviewed mockup and `--check` validates the bundle headlessly.
+
+Browse opens on the 10-K/A amendment, first of four offline sample filings. The selected accession is `0000000099-25-000018`, the primary document is `amend-2025.htm`, and the Find draft is empty. The player test starts at 39×10 and grows the terminal to show that selection before the first keypress. The native trace checks the initial state against the same generated reference at all three supported layouts.
+
+These launch options and first-screen assertions belong to this demo. The kit
+tests terminal eligibility, mode changes, first-frame failure and restoration.
+Run `bash ci/verify.sh`, `bash mockup/terminal-test.sh --generated` and
+`node mockup/brick-traces.mjs` after setup.
+[Shared startup contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/bd2e66e9aafc9ada47c3aaccacbdcaab84e0d20a/README.md#startup-and-the-first-frame)

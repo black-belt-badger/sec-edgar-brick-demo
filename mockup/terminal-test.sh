@@ -4,11 +4,15 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 helper=mockup/node_modules/@black-belt-badger/tui-mockup-kit/test/tmux.sh
 if [[ ! -f $helper ]]; then echo 'Run bash mockup/setup.sh first.' >&2; exit 1; fi
+bash "$(dirname "$helper")/player-startup.sh"
 source "$helper"
 terminal_test_init
 
-start_player test 132 15 "$@"
-terminal_wait_for 'Same period   10-K'
+start_player test 39 10 "$@"
+terminal_wait_for 'Resize to 40x10' 'Ctrl+C exits'
+terminal_check_takeover
+resize_preview 132 15
+terminal_wait_for 'OFFLINE SAMPLE' '> 10-K/A' '0000000099-25-000018' '1 of 4' 'amend-2025.htm' 'Same period   10-K'
 if [[ " $* " == *' --mono '* || -n ${NO_COLOR:-} ]]; then
   frame=$(capture_frame -e)
   if [[ "$frame" == *$'\033['* ]]; then echo 'Styled cells in monochrome mode' >&2; exit 1; fi
