@@ -15,8 +15,15 @@ with npm and network access to fetch the pinned tools. Play is offline.
 
 ```sh
 bash mockup/setup.sh    # once per checkout
-./play
+./play --generated      # Haskell-derived screens, behavior and help
+./play --generated --mono
+./play                  # original hand-authored comparison
 ```
+
+The [generated guide](docs/generated/guide.md) is available from
+`./play --generated --help`. The outputs are checked in. You only need
+GHC to change and regenerate them. Setup installs the pinned interpreter
+inside `mockup/` and builds TUI Studio there.
 
 Start at **132 columns × 15 rows** or larger for side-by-side comparison.
 Try **Down** to select the original annual report. Type **`/q`** and press
@@ -35,6 +42,15 @@ See the [screen examples](docs/mockups/README.md) and the
 [design decision and test instructions](docs/brick-and-the-mockup.md).
 
 ## Design research
+
+[How much interface can we derive from Haskell?](docs/haskell-ui-model.md)
+tests a [compact Haskell description](design/Model.hs) that generates
+Studio YAML, SCXML and a user guide. It also examines the real SEC API’s
+opaque types, the limits of generic programming and a path to Brick.
+
+[Color that helps a reader find the right filing](docs/color-in-the-terminal.md)
+compares palettes, measures the rendered cells and explains the fallback
+when the terminal or reader cannot rely on color.
 
 [Finding the right EDGAR filing with fewer keys](docs/filing-ergonomics.md) compares
 keyboard workflows, records what the existing browser shows at different terminal

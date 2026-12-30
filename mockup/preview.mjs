@@ -2,13 +2,16 @@ import { readFileSync } from 'node:fs';
 import { createSession } from '@tinyactors/scxmljs';
 import { compileScreen, parseSpecContent } from './.studio/dist/index.js';
 
-const read = name => readFileSync(new URL('../docs/mockups/' + name, import.meta.url), 'utf8');
-const board = parseSpecContent(read('filings.tui.yaml'));
+export const generated = process.argv.includes('--generated') || process.env.EDGAR_GENERATED === '1';
+const directory = generated ? 'generated' : 'mockups';
+export const readDesign = name =>
+  readFileSync(new URL('../docs/' + directory + '/' + name, import.meta.url), 'utf8');
+const board = parseSpecContent(readDesign('filings.tui.yaml'));
 const views = new Map(board.states.map(view => [view.name, view]));
 const fits = (size, cols, rows) => cols >= size.cols && rows >= size.rows;
 
 export async function start() {
-  const session = await createSession(read('filings.scxml'));
+  const session = await createSession(readDesign('filings.scxml'));
   session.start();
   return session;
 }
@@ -55,8 +58,11 @@ function full(selected, leaf, query, wide) {
   results.title = ' Filings   /   ' + (selected_index + 1) + ' of ' + items.length + ' ';
   listIn(results).selected_index = selected_index;
   const comparison = pane(split, 'comparison');
-  if (leaf === 'amendment') Object.assign(comparison, board.player.amendmentComparison);
-  else if (leaf !== 'original') {
+  const comparisons = board.player.comparisons ?? {
+    amendment: board.player.amendmentComparison, original: {},
+  };
+  if (Object.hasOwn(comparisons, leaf)) Object.assign(comparison, comparisons[leaf]);
+  else {
     comparison.title = detail.title;
     comparison.content = detail.content;
   }
@@ -66,6 +72,11 @@ function full(selected, leaf, query, wide) {
 
 const small = views.get('compact').viewport;
 export const fitsPreview = (cols, rows) => fits(small, cols, rows);
+
+export function displayLines(screen, mono) {
+  return mono ? screen.cells.map(row => row.map(cell => cell.char).join(''))
+              : screen.ansi.split('\n');
+}
 
 export function project(session, cols, rows) {
   const leaf = session.activeStateIds().at(-1);

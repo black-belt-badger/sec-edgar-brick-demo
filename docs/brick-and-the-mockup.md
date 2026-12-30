@@ -1,5 +1,9 @@
 # From a playable specification to Brick
 
+**Follow-up.** [The Haskell experiment](haskell-ui-model.md) keeps this
+original player as a control. Run `./play --generated` to compare the
+generated board, chart and [color roles](color-in-the-terminal.md).
+
 **Research and decision · 30 December 2026 · [Issue #5](https://github.com/black-belt-badger/sec-edgar-brick-demo/issues/5)**
 
 **Try [the mockup](../README.md#play-the-mockup) first.** Press Down once.
@@ -239,9 +243,10 @@ bash ci/verify.sh
 git diff --exit-code -- sec-edgar-brick-demo.cabal stack.yaml.lock
 ```
 
-The first command runs eight checks, including six traces with 54 steps
+The first command runs eight checks on the original, including six traces with 54 steps
 at three sizes, equivalence to all eight named Studio examples and boundary
-cases including a full query. The [terminal check](../mockup/terminal-test.sh)
+cases including a full query. It repeats them on the generated board and
+adds a color check. The [terminal check](../mockup/terminal-test.sh)
 uses a private tmux socket, bracketed paste, real key sequences, resize below
 the minimum and back, and compares terminal settings across exit. The
 existing Stack checks cover the starter and source distribution. They do

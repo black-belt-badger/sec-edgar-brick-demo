@@ -22,6 +22,18 @@ extra-source-files:
     README.md
     docs/brick-and-the-mockup.md
     docs/typed-views.md
+    docs/haskell-ui-model.md
+    docs/color-in-the-terminal.md
+    docs/generated/filings.scxml
+    docs/generated/filings.tui.yaml
+    docs/generated/guide.md
+    docs/generated/no-match.png
+    design/Domain.hs
+    design/Generate.hs
+    design/Interaction.hs
+    design/Model.hs
+    design/Studio.hs
+    design/check.sh
     docs/filing-ergonomics.md
     docs/filing-field-test.md
     docs/mockup-languages.md

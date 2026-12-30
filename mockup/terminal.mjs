@@ -1,10 +1,16 @@
 import { emitKeypressEvents } from 'node:readline';
 import { stdin, stdout } from 'node:process';
-import { start, press, project, fitsPreview } from './preview.mjs';
+import { start, press, project, fitsPreview, displayLines, generated, readDesign } from './preview.mjs';
+
+const mono = process.argv.includes('--mono') || Boolean(process.env.NO_COLOR);
 
 if (process.argv.includes('--help')) {
-  console.log('Offline EDGAR mockup    Up/Down select    Home/End jump    / find form');
-  console.log('Enter find first    Esc cancel or quit    q quit list    Ctrl+C exit');
+  console.log('Usage: ./play [--generated] [--mono]    Use Haskell artifacts or suppress color');
+  if (generated) console.log(readDesign('guide.md').split('\n').slice(1).join('\n'));
+  else {
+    console.log('Offline EDGAR mockup    Up/Down select    Home/End jump    / find form');
+    console.log('Enter find first    Esc cancel or quit    q quit list    Ctrl+C exit');
+  }
   process.exit(0);
 }
 if (!stdin.isTTY || !stdout.isTTY || process.env.TERM === 'dumb') {
@@ -41,7 +47,7 @@ function draw(clear = false) {
   try {
     const { columns, rows } = stdout;
     const screen = project(session, columns, rows);
-    const lines = screen ? screen.ansi.split('\n') :
+    const lines = screen ? displayLines(screen, mono) :
       ['Resize to 40x10', 'Ctrl+C exits'].slice(0, rows).map(line => line.slice(0, columns));
     const top = 1 + Math.floor((rows - lines.length) / 2);
     const left = screen ? 1 + Math.floor((columns - screen.viewport.cols) / 2) : 1;

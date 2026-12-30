@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated. Change design/Model.hs and regenerate. -->
+<scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0" datamodel="ecmascript" initial="browse">
+  <datamodel><data id="query" expr="''"/><data id="selected" expr="'amendment'"/></datamodel>
+  <state id="browse" initial="amendment">
+    <history id="returnRow" type="shallow"><transition target="amendment"/></history>
+    <state id="amendment">
+      <onentry><assign location="selected" expr="'amendment'"/></onentry>
+      <transition event="down" target="original"/>
+      <transition event="home" target="amendment"/>
+      <transition event="end" target="prior"/>
+      <transition event="char" cond="_event.data === '/'" target="find"/>
+      <transition event="char" cond="_event.data === 'q'" target="closed"/>
+      <transition event="escape" target="closed"/>
+    </state>
+    <state id="original">
+      <onentry><assign location="selected" expr="'original'"/></onentry>
+      <transition event="up" target="amendment"/>
+      <transition event="down" target="current"/>
+      <transition event="home" target="amendment"/>
+      <transition event="end" target="prior"/>
+      <transition event="char" cond="_event.data === '/'" target="find"/>
+      <transition event="char" cond="_event.data === 'q'" target="closed"/>
+      <transition event="escape" target="closed"/>
+    </state>
+    <state id="current">
+      <onentry><assign location="selected" expr="'current'"/></onentry>
+      <transition event="up" target="original"/>
+      <transition event="down" target="prior"/>
+      <transition event="home" target="amendment"/>
+      <transition event="end" target="prior"/>
+      <transition event="char" cond="_event.data === '/'" target="find"/>
+      <transition event="char" cond="_event.data === 'q'" target="closed"/>
+      <transition event="escape" target="closed"/>
+    </state>
+    <state id="prior">
+      <onentry><assign location="selected" expr="'prior'"/></onentry>
+      <transition event="up" target="current"/>
+      <transition event="home" target="amendment"/>
+      <transition event="end" target="prior"/>
+      <transition event="char" cond="_event.data === '/'" target="find"/>
+      <transition event="char" cond="_event.data === 'q'" target="closed"/>
+      <transition event="escape" target="closed"/>
+    </state>
+  </state>
+  <state id="find" initial="editing">
+    <onexit><assign location="query" expr="''"/></onexit>
+    <transition event="char" cond="query.length &lt; 20 &amp;&amp; /^[A-Za-z0-9 /-]$/.test(_event.data)" type="internal" target="editing"><assign location="query" expr="query + _event.data"/></transition>
+    <transition event="enter" cond="query.toUpperCase() === '10-K/A'" target="amendment"/>
+    <transition event="enter" cond="query.toUpperCase() === '10-K'" target="original"/>
+    <transition event="enter" cond="query.toUpperCase() === '8-K'" target="current"/>
+    <transition event="enter" type="internal" target="noMatch"/>
+    <transition event="backspace" type="internal" target="editing"><assign location="query" expr="query.slice(0, -1)"/></transition>
+    <transition event="escape" target="returnRow"/>
+    <state id="editing"/>
+    <state id="noMatch"/>
+  </state>
+  <final id="closed"/>
+</scxml>

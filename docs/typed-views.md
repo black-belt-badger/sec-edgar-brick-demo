@@ -1,5 +1,9 @@
 # From a description of data to a family of views
 
+**Follow-up.** [The Haskell experiment](haskell-ui-model.md) generates a
+playable list and detail lookup, its behavior and a user guide. The tree,
+graph and data-size policies below remain proposals.
+
 **Design proposal · 30 December 2026 · [Issue #5](https://github.com/black-belt-badger/sec-edgar-brick-demo/issues/5)**
 
 Suppose an analyst asks for one issuer’s filings. One hit deserves a readable
