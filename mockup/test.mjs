@@ -41,6 +41,9 @@ function checkView(s, selected, leaf, query) {
     } else {
       assert.ok(text.includes(query + '│') && text.includes('Esc cancel'), text);
       assert.equal(text.includes('No exact match'), leaf === 'noMatch');
+      if (width === 40) {
+        assert.equal(text.includes('Try 10-K, 10-K/A or 8-K.'), leaf === 'editing');
+      }
       assert.doesNotMatch(text, /quit/);
     }
   }

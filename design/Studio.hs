@@ -114,7 +114,8 @@ board = unlines $
   [ "    " ++ name ++ ": " ++ (if i == index then "*card" else array (compact i r))
   | (i,(name,r)) <- numbered ] ++
   [ "  compactFind:", "    - {spacer: true}", "    - " ++ text "Find first exact form", "    - " ++ input False
-  , "    - {id: hint, text: 'Type a form code.'}"
+  , "    - {id: hint, text: " ++ quote ("Try " ++ formCode Annual ++ ", " ++ formCode Amendment ++
+                                        " or " ++ formCode Current ++ ".") ++ "}"
   , "    - " ++ text (keys [bnd | bnd@(Bind _ cmd) <- findForm, primaryKey cmd])
   , "    - " ++ text (keys [bnd | bnd@(Bind _ Cancel) <- findForm])
   , "  miss: " ++ quote miss ]

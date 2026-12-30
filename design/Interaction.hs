@@ -58,6 +58,7 @@ manual = unlines $
   , "# Find a filing in the offline sample", ""
   , issuer ++ " · " ++ show (length sample) ++ " synthetic filings", ""
   , "Run `./play --generated` from the repository root. Add `--mono` to remove color."
+  , "Ctrl+C exits at any time."
   , "The `>` points to the selected filing. The vertical cursor marks the active input.", ""
   , "## Browse", "" ] ++ table browse ++ ["", "## Find", ""] ++ table findForm ++
   [ "", "In Find, printable shortcuts like `q` are text. A blank query has no match."

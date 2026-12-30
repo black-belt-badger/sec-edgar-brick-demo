@@ -4,6 +4,7 @@
 EXAMPLE CO    CIK 0000000042 · 4 synthetic filings
 
 Run `./play --generated` from the repository root. Add `--mono` to remove color.
+Ctrl+C exits at any time.
 The `>` points to the selected filing. The vertical cursor marks the active input.
 
 ## Browse

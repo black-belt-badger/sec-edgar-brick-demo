@@ -14,6 +14,10 @@ for file in filings.tui.yaml filings.scxml guide.md bindings.json; do
 done
 echo 'PASS all four outputs regenerate exactly'
 
+./play --generated --help > "$tmp/help"
+grep -Fxq 'Ctrl+C exits at any time.' "$tmp/help"
+echo 'PASS generated launcher help explains Ctrl+C'
+
 cp design/*.hs "$tmp/"
 sed -i "s|Literal '/'|Literal '?'|" "$tmp/Model.hs"
 generate "$tmp"

@@ -177,7 +177,7 @@ player:
     - {spacer: true}
     - {text: 'Find first exact form'}
     - {input: {label: Form, width: 24, focused: true, value: ''}}
-    - {id: hint, text: 'Type a form code.'}
+    - {id: hint, text: 'Try 10-K, 10-K/A or 8-K.'}
     - {text: 'Enter find first  Backspace erase'}
     - {text: 'Esc cancel'}
   miss: '[fg:error]No exact match in this sample.[/fg]'
