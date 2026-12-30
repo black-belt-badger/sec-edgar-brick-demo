@@ -110,6 +110,14 @@ The board contains eight named layouts for six playable scenes. Four row layouts
 
 Two kinds of reuse are visible in the YAML. The parser resolves an alias such as `*rows` when it reads the file. The player selects a compact card later, using the live `selected` value. In a session on the original filing, searching for `z` and pressing Enter showed the same accession and miss message at 40×10, 80×16 and 132×15. The demo owns which comparison to show and which facts survive a narrower terminal. Edit its Haskell layout and slot declarations together when that choice changes. [Layout generator](../design/Studio.hs) · [Slot declarations](../design/Bindings.hs) · [Rendered filing tests](../mockup/test.mjs)
 
+## Reading the generated filing guide
+
+Run `./play --generated --help` to read *Find a filing in the offline sample*. Bare `./play --help` selects the original mockup because this repository also ships `docs/mockups/bindings.json`. Both commands work before player setup. [Generated guide](generated/guide.md) · [Original guide](mockups/guide.md)
+
+The filing reader needs to choose a key and verify the resulting record. The guide introduces the selection marker and input cursor, then gives one row per binding under Browse and Find. Esc closes Browse but discards a Find draft and restores the previous filing. In Find, q counts as text. Enter selects the first exact form in display order, ignoring case.
+
+The lookup table gives the reader an independent way to recognize the result on screen. For `10-K`, it lists the 2025-11-14 filing with accession `0000000099-25-000017`. The table and chart both use `firstMatches`, so four fixture rows yield three distinct form entries. The demo also explains what an unavailable filename and a shared reporting period mean in this sample. Its Haskell model supplies the bindings and fixtures, and `Interaction.manual` owns the interpretation and wording. The kit formats the Markdown and the launcher prints it. [Guide generator](../design/Interaction.hs) · [Rebinding check](../design/check.sh)
+
 ## Reproduce the checks
 
 Run in either checkout after setup. Stack is needed for generation and
