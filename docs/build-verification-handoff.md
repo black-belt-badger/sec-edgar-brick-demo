@@ -55,9 +55,60 @@ Reuse #48's inventory and generation checks. The existing `archive-inventory` pa
 
 Acceptance should include a good archive, one missing `bindings.json`, one with a changed guide, and a packaged generator that cannot build. Checking file membership alone would miss the changed guide. Running the checkout executable would miss a broken packaged generator.
 
-## Observations and adoption
+## Makefile and CI adoption points
 
-Using fresh extractions of the current demo source archives and the installed Stack toolchain, both packaged generators built and reproduced the four archived files exactly in a separate directory whose name contained a space. In each disposable extraction, adding a line to the reviewed guide made today's CI script fail, but the build rewrote the guide before reporting drift. Modifying the generator to write a fifth file made today's CI pass because the Makefile copied only the four named files. These observations establish the baseline for #48 and #49. Normal demo CI currently stops at creating the archive.
+The current Makefiles differ on lines 5–6 (generator and output names). The CI scripts differ on lines 9, 15, 16 and 22 (starter executable, title and usage). The two workflow files are byte-identical. These line numbers refer to the tested [SEC/EDGAR checkout](https://github.com/black-belt-badger/sec-edgar-brick-demo/tree/59396c440806c89f7bb32c01bd1dc7009e0c2148) and [Ollama checkout](https://github.com/black-belt-badger/ollama-brick-demo/tree/5c466f7b3d9c45c7b77daaec3a412bfd54379ed4).
+
+| Location | Consumer integration when the tool lands |
+| --- | --- |
+| Makefile 3–9 | Keep `make build` and `stack build`. Replace the staging, validation and copy recipe on lines 4–9 with #48 update. From the package root the current generator argv is `["stack", "exec", "<package>-generate", "--", stage]`, with the stage path passed as one argument. Use the four paths in the inventory above. |
+| CI 4–8 | Keep a scratch directory for the starter test. Compile with `stack build`, then invoke #48 check against `docs/generated`. This replaces the snapshot, updating build and diff. |
+| CI 9–23 | Keep the local starter smoke test. From outside the checkout, no arguments and `--help` must succeed with identical stdout containing the demo title and usage. `--invalid` must fail, leave stdout empty and write the expected usage line to stderr. Each demo owns those strings. |
+| CI 24 | Create the sdist in a fresh archive directory. Pass that exact archive and the same output declaration to #49. The workflow retains its Cabal and Stack lock drift check. |
+
+### Replay the archive comparison
+
+Run this Bash recipe at either package root. Set `pkg` to the corresponding package name. It uses the checked-in version `0.0.0.0`, Stack 3.11.1, GHC 9.10.3 and provisioned pinned dependencies. The reference directory contains bytes read directly from the archive before any build. The last diff also catches extra generated paths. The temporary directory is kept for inspection.
+
+```bash
+pkg=sec-edgar-brick-demo  # or ollama-brick-demo
+scratch=$(mktemp -d)
+set -euo pipefail
+case "$pkg" in
+  sec-edgar-brick-demo) stem=filings ;;
+  ollama-brick-demo) stem=chat ;;
+  *) exit 2 ;;
+esac
+files=("$stem.tui.yaml" "$stem.scxml" guide.md bindings.json)
+mkdir -p "$scratch/archives" "$scratch/src" "$scratch/reference" "$scratch/fresh output"
+stack sdist --tar-dir "$scratch/archives"
+root="$pkg-0.0.0.0"
+archive="$scratch/archives/$root.tar.gz"
+for file in "${files[@]}"; do
+  tar -xOzf "$archive" "$root/docs/generated/$file" > "$scratch/reference/$file"
+done
+tar -xzf "$archive" -C "$scratch/src"
+(
+  cd "$scratch/src/$root"
+  stack build "$pkg:exe:$pkg-generate"
+  "$(stack path --local-install-root)/bin/$pkg-generate" "$scratch/fresh output"
+)
+diff -ru "$scratch/reference" "$scratch/fresh output"
+```
+
+### Acceptance cases exercised on both consumers
+
+| Case | Result observed with today's entry points | Required tooling result |
+| --- | --- | --- |
+| Append a line to the reviewed guide in a disposable checkout, then run CI | CI reported drift after rewriting the guide. | #48 check fails, names `guide.md`, and preserves every destination byte. |
+| Make the generator write a fifth file before writing `bindings.json` | CI passed and the Makefile discarded the fifth file. | #48 check and update fail on the extra staged path. |
+| Make the generator exit unsuccessfully after writing the first three files | `make build` failed and all destination bytes, including the PNG, survived. | #48 update preserves this behavior. |
+| Build a good source archive in a fresh extraction | Both packaged generators reproduced the four original members byte-for-byte, including when the staging path contained spaces. | #49 succeeds using the archive's own generator. |
+| Omit `docs/generated/bindings.json`, change archived `guide.md`, or break packaged `design/Generate.hs` in three separate copies | Direct member lookup failed, guide bytes differed, and the clean extracted build failed, respectively. | #49 exits nonzero and identifies the failing stage and member or source file. |
+
+These are consumer observations using the existing Make, Stack and archive commands. Common tooling should run its own positive and negative fixtures with network access disabled before handoff.
+
+## Adoption
 
 1. Common tooling delivers #48 with a landed SHA, green push CI, an offline Stack example, test results and limits. Both demos pin it and compare old and new results. Preserve `make build` as the updating entry point and use check mode in CI.
 2. Common tooling delivers #49 against the same declaration. Each demo feeds its new `stack sdist` archive to the verifier, including a clean-extraction run and negative archive fixtures in the tooling tests.
