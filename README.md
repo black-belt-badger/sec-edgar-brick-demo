@@ -126,6 +126,10 @@ among them deterministically as result size and available space change.
 
 ## Verify the Brick slice
 
+The shared test harness opens an isolated tmux terminal and sends the same keys to
+the native executable and its generated reference. This demo reads the six archived filing traces and checks each selected accession, Find draft, miss message and primary document. Its paste and resize scenario also lives here.
+[Harness contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/b40d28ed6c94613c47485731fedc9d01a746d56b/README.md#comparing-native-brick-to-a-generated-bundle)
+
 Use Stack 3.11.1 with LTS 24.67 and GHC 9.10.3. The first build may download
 the toolchain. With no arguments or with `--help`, the executable prints usage.
 

@@ -1,44 +1,18 @@
 // Exercise the installed Brick executable and the generated reference with the same keys.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { loadPlayer, displayLines } from '@black-belt-badger/tui-mockup-kit';
+import { createBrickRunner } from '@black-belt-badger/tui-mockup-kit/testing/brick';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
-const traces = JSON.parse(readFileSync(join(root, 'docs/mockups/traces.json')));
-const player = await loadPlayer(join(root, 'docs/generated/bindings.json'));
-const install = execFileSync('stack', ['path', '--local-install-root'], { cwd: root, encoding: 'utf8' }).trim();
-const exe = join(install, 'bin/sec-edgar-brick-demo');
-const dir = mkdtempSync(join(tmpdir(), 'filing-brick-'));
-const tmux = (...args) => execFileSync('tmux', ['-S', join(dir, 'socket'), '-f', '/dev/null', ...args], { encoding: 'utf8' });
-const keys = { down: 'Down', up: 'Up', home: 'Home', end: 'End', enter: 'Enter', escape: 'Escape', backspace: 'BSpace' };
+const root = new URL('../', import.meta.url);
+const traces = JSON.parse(readFileSync(new URL('docs/mockups/traces.json', root)));
+const runBrick = await createBrickRunner({
+  root: fileURLToPath(root), executable: 'sec-edgar-brick-demo', args: ['--browse'],
+});
 
-function start(width, height) {
-  tmux('new-session', '-d', '-s', 'filings', '-x', String(width), '-y', String(height),
-    'bash', '-c', 'before=$(stty -g); "$1" --browse; code=$?; test "$(stty -g)" = "$before" && echo "tty restored, exit $code"; sleep 30',
-    'brick-test', exe);
-}
-
-async function waitFor(check, description) {
-  let last;
-  for (let i = 0; i < 80; i++) {
-    const frame = tmux('capture-pane', '-p', '-t', 'filings');
-    try { check(frame); return; } catch (e) { last = e; }
-    await delay(25);
-  }
-  throw new Error(description, { cause: last });
-}
-
-async function compare(session, width, height, step) {
-  if (session.status === 'done') {
-    await waitFor(frame => assert.match(frame, /tty restored, exit 0/), step);
-    return;
-  }
-  const lines = displayLines(player.project(session, width, height), true);
+async function compare({ session, referenceLines, waitFor, waitForExit }, width, step) {
+  if (session.status === 'done') return waitForExit(0, step);
+  const lines = referenceLines();
   const reference = lines.join('\n');
   const marked = lines.find(line => line.includes('> '));
   const accession = /\d{10}-\d{2}-\d{6}/;
@@ -67,51 +41,38 @@ async function compare(session, width, height, step) {
   }, step);
 }
 
-try {
-  for (const [width, height] of [[40, 10], [80, 16], [132, 15]]) {
-    for (const [name, steps] of Object.entries(traces)) {
-      const session = await player.start();
-      try {
-        start(width, height);
-        await compare(session, width, height, name);
-        for (const [key, leaf, draft = ''] of steps) {
-          if (key.length === 1) tmux('send-keys', '-t', 'filings', '-l', key);
-          else tmux('send-keys', '-t', 'filings', keys[key]);
-          await player.press(session, key);
-          assert.equal(session.status === 'done' ? 'closed' : session.activeStateIds().at(-1), leaf);
-          assert.equal(session.snapshot().query, draft);
-          await compare(session, width, height, name + ' / ' + key);
-        }
-        console.log('PASS', width + '×' + height, name);
-      } finally {
-        session.dispose();
-        tmux('kill-session', '-t', 'filings');
+for (const [width, height] of [[40, 10], [80, 16], [132, 15]]) {
+  for (const [name, steps] of Object.entries(traces)) {
+    await runBrick(width, height, async test => {
+      const { session } = test;
+      await compare(test, width, name);
+      for (const [key, leaf, draft = ''] of steps) {
+        await test.press(key);
+        assert.equal(session.status === 'done' ? 'closed' : session.activeStateIds().at(-1), leaf);
+        assert.equal(session.snapshot().query, draft);
+        await compare(test, width, name + ' / ' + key);
       }
-    }
+      console.log('PASS', width + '×' + height, name);
+    });
   }
-  start(80, 16);
-  try {
-    await waitFor(frame => assert.match(frame, /Esc quit/), 'startup');
-    tmux('set-buffer', 'q/');                         // Browse ignores bracketed paste
-    tmux('paste-buffer', '-p', '-t', 'filings');
-    tmux('send-keys', '-t', 'filings', 'Down', '/');
-    tmux('set-buffer', '8-!k');                       // Find accepts only form characters
-    tmux('paste-buffer', '-p', '-t', 'filings');
-    await waitFor(frame => assert.match(frame, /Form  8-k│/), 'filtered paste in Find');
-    tmux('resize-window', '-t', 'filings', '-x', '30', '-y', '8');
-    await waitFor(frame => assert.match(frame, /Resize to 40x10/), 'resize guard');
-    tmux('send-keys', '-t', 'filings', 'Enter');
-    tmux('resize-window', '-t', 'filings', '-x', '40', '-y', '10');
-    await waitFor(frame => {
-      assert.match(frame, /0000000099-25-000017/);
-      assert.match(frame, /Form  8-k│/);
-    }, 'resize preserves the selected filing and draft');
-    tmux('send-keys', '-t', 'filings', 'C-c');
-    await waitFor(frame => assert.match(frame, /tty restored, exit 130/), 'Ctrl+C in Find');
-    console.log('PASS bracketed paste, resize guard, draft preservation and Ctrl+C');
-  } finally {
-    tmux('kill-session', '-t', 'filings');
-  }
-} finally {
-  rmSync(dir, { recursive: true, force: true });
 }
+
+await runBrick(80, 16, async ({ waitFor, sendKey, paste, resize, waitForExit }) => {
+  await waitFor(frame => assert.match(frame, /Esc quit/), 'startup');
+  paste('q/');                         // Browse ignores bracketed paste
+  sendKey('down');
+  sendKey('/');
+  paste('8-!k');                       // Find accepts only form characters
+  await waitFor(frame => assert.match(frame, /Form  8-k│/), 'filtered paste in Find');
+  resize(30, 8);
+  await waitFor(frame => assert.match(frame, /Resize to 40x10/), 'resize guard');
+  sendKey('enter');
+  resize(40, 10);
+  await waitFor(frame => {
+    assert.match(frame, /0000000099-25-000017/);
+    assert.match(frame, /Form  8-k│/);
+  }, 'resize preserves the selected filing and draft');
+  sendKey('ctrl+c');
+  await waitForExit(130, 'Ctrl+C in Find');
+  console.log('PASS bracketed paste, resize guard, draft preservation and Ctrl+C');
+});
