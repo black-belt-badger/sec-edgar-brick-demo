@@ -85,6 +85,19 @@ The generated filing manifest joins `filings.scxml` to `filings.tui.yaml`. Its s
 
 The demo owns row order, the comparison pair, match and cancel behavior, and the wording and placement of the miss. The player supplies dispatch and projection. From this checkout, `./play --generated --check` preflights the generated bundle and `npm --prefix mockup test` exercises the filing scenarios. [Haskell projection](../design/Bindings.hs) · [Filing tests](../mockup/test.mjs)
 
+## How the generated filing chart runs
+
+`filings.scxml` starts in `browse/amendment`. Its two compound states reflect two tasks. Browse has four filing-row children and a shallow history node, `returnRow`, whose default is `amendment`. Find has two children, `editing` and `noMatch`. Each row assigns its own ID to `selected` on entry. The chart keeps that value while Find uses the separate `query` string. These six leaves each have a manifest scene. Reaching the final `closed` ends the session. [Generated filing chart](generated/filings.scxml) · [Manifest](generated/bindings.json)
+
+| Keys from startup | Active leaf | What happens in the chart |
+| --- | --- | --- |
+| Down, / | `editing` | Down selects `original`. The Browse `char` guard recognizes slash and enters Find. Browse history remembers the row. |
+| z, Enter | `noMatch` | Find appends the character, tries the exact form guards and takes the last, unconditional Enter transition. This internal transition preserves `query = "z"` and `selected = "original"`. |
+| Esc | `original` | Find’s exit action clears the query. The history target restores the row visited before Find. |
+| /, 8, -, k, Enter | `current` | The case-insensitive guard for 8-K succeeds. Exiting Find clears the query and entering the matched row updates `selected`. |
+
+Both Find children inherit their transitions from `find`. Its character guard accepts a single ASCII letter, digit, space, slash or hyphen while the query is under 20 characters. Typing and Backspace target `editing` internally, so correcting a miss keeps the draft. The order of the Enter guards matters. The 10-K guard targets `original`, the first annual filing in fixture order, even though `prior` also has that form. The demo owns this choice, the edit rules and the cancel destination. In a temporary copy, pointing that guard at `prior` still passed player preflight and returned the wrong filing. [Chart generator](../design/Interaction.hs) · [Filing acceptance traces](mockups/traces.json)
+
 ## Reproduce the checks
 
 Run in either checkout after setup. Stack is needed for generation and
