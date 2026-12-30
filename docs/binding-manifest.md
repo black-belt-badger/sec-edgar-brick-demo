@@ -433,7 +433,7 @@ at three sizes in both color and `NO_COLOR=1` runs.
 
 ## Output-only disconnect in both runners
 
-Stack and npm pin `tui-mockup-kit` at `f8190e34b64edb1acbe6e7e59c22268653787937`.
+The output-only tests used Stack and npm pins at `f8190e34b64edb1acbe6e7e59c22268653787937`.
 The Linux supervisor launched `./play --generated` and the installed
 `sec-edgar-brick-demo --browse` at 132×20 with separate input and
 output PTYs. It disabled echo on stdin, saved `stty -g`, checked that
@@ -457,3 +457,34 @@ writer to make its real system call. The idle trials used the ordinary launchers
 tests and built the source distribution. `npm --prefix mockup test` and
 `bash mockup/terminal-test.sh --generated` passed. `node mockup/brick-traces.mjs`
 passed all six filing scenarios at three sizes in color and with `NO_COLOR=1`.
+
+## Disconnecting two separate PTYs
+
+Stack and npm pin `tui-mockup-kit` at `c51473e643732e832d795714db8f04072021fff5`.
+On Linux 6.12.122, a supervisor launched `./play --generated` and the installed
+`sec-edgar-brick-demo --browse` at 132×20 with separate input and output PTYs.
+It opened Find and waited for `Esc cancel` before closing the masters.
+Each row covers 25 launches apiece with stdin controlling, stdout controlling,
+and no controlling tty. The supervisor checked the controlling device and
+foreground group in `/proc`. For concurrent closure, two workers held one
+final master reference each and a pipe barrier released them together.
+
+| Close order | Generated player, normal exit 129 | Brick, normal exit 129 |
+|---|---:|---:|
+| Stdin first | 75/75 | 75/75 |
+| Stdout first | 75/75 | 75/75 |
+| Concurrent release | 75/75 | 75/75 |
+
+Every child finished within the eight-second exit deadline and stderr was empty.
+The supervisor distinguished normal exit 129 (raw wait status 33024) from
+termination by SIGHUP (raw status 1). The initial filing matrix passed all 225 native trials.
+In a further 500 native launches with stdout controlling, closing stdin and
+then stdout back-to-back produced 497 normal exits of 129 and three SIGHUP
+terminations. This pin still has an intermittent native disconnect failure.
+[Shared runner regression](https://github.com/black-belt-badger/tui-mockup-kit/blob/c51473e643732e832d795714db8f04072021fff5/README.md#closing-both-separate-ptys)
+
+`bash ci/verify.sh` regenerated the four artifacts byte-for-byte, passed the
+Haskell tests and built the source distribution. `npm --prefix mockup test`
+and `bash mockup/terminal-test.sh --generated` passed. Running
+`node mockup/brick-traces.mjs` in color and with `NO_COLOR=1` passed all
+six filing scenarios at three terminal sizes (36 comparisons).
