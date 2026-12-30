@@ -43,6 +43,11 @@ See the [screen examples](docs/mockups/README.md) and the
 
 ## Design research
 
+[The free walkthrough and deferred data backlog](docs/roadmap.md) gives
+the verification order, the short blog demonstration and the three linked
+milestones. The example uses today's SEC libraries. Historical acquisition
+enhancements are outside its scope.
+
 [A filing library that can explain what it knows](docs/filing-library.md)
 separates local queries, durable decisions and external work. It covers
 SQLite, event sourcing, CQRS and polyglot persistence. Run

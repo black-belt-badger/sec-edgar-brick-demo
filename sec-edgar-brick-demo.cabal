@@ -20,6 +20,7 @@ tested-with:
     GHC == 9.10.3
 extra-source-files:
     README.md
+    docs/roadmap.md
     docs/brick-and-the-mockup.md
     docs/typed-views.md
     docs/haskell-ui-model.md
