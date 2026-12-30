@@ -2,6 +2,8 @@
 
 **Decision · 30 December 2026.** Give Common tooling the file-generation runner and the source-distribution reproducibility check. Each demo supplies its generator, output inventory and behavioral expectations. The shared player and its contract tests belong to `tui-mockup-kit`. The two existing tooling issues cover the proposed work. [Generation #48](https://github.com/black-belt-badger/haskell-verification-tools/issues/48) · [Source distributions #49](https://github.com/black-belt-badger/haskell-verification-tools/issues/49)
 
+The [launcher follow-up](binding-manifest.md#ownership-of-setup-and-terminal-playback) records the subsequent move of setup and cross-demo staging into the kit and the distribution of its standalone `play` entry point.
+
 ## What is duplicated today
 
 Compared the checked-in build, CI and mockup scripts at [SEC/EDGAR aa41e0a](https://github.com/black-belt-badger/sec-edgar-brick-demo/tree/aa41e0a92d44d6187ab123a3e4d30a9f91596cdc) and [Ollama 7e3d66b](https://github.com/black-belt-badger/ollama-brick-demo/tree/7e3d66bcd88ab12fafa63d6726903496030d7d8d).

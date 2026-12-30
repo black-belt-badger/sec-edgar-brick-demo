@@ -6,10 +6,10 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "test": "MOCKUP_BUNDLE_DIR=../docs/generated node node_modules/@black-belt-badger/tui-mockup-kit/test/contract.mjs && node --test test.mjs && EDGAR_GENERATED=1 node --test test.mjs"
+    "test": "bash node_modules/@black-belt-badger/tui-mockup-kit/test/launcher.sh .. && MOCKUP_BUNDLE_DIR=../docs/generated node node_modules/@black-belt-badger/tui-mockup-kit/test/contract.mjs && node --test test.mjs && EDGAR_GENERATED=1 node --test test.mjs"
   },
   "dependencies": {
-    "@black-belt-badger/tui-mockup-kit": "https://codeload.github.com/black-belt-badger/tui-mockup-kit/tar.gz/554c0eacfb41bcc8f5cadf63bf68789414eb31b8",
+    "@black-belt-badger/tui-mockup-kit": "https://codeload.github.com/black-belt-badger/tui-mockup-kit/tar.gz/cab03712970ff7b28936dd0060aaa91ba419c4bb",
     "tui-studio": "file:.studio"
   }
 }

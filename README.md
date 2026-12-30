@@ -117,3 +117,5 @@ The check runs the installed executable from an empty directory, compares the
 default and help output, checks rejection of an unknown argument and builds
 a source distribution. Edit `package.yaml` and commit the regenerated Cabal
 file and Stack lock alongside it.
+
+[Setup and terminal playback ownership](docs/binding-manifest.md#ownership-of-setup-and-terminal-playback) covers the shared launcher, local defaults and cross-demo test command.

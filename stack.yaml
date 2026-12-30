@@ -4,4 +4,4 @@ require-stack-version: "== 3.11.1"
 packages: [.]
 extra-deps:
   - git: https://github.com/black-belt-badger/tui-mockup-kit.git
-    commit: 554c0eacfb41bcc8f5cadf63bf68789414eb31b8
+    commit: cab03712970ff7b28936dd0060aaa91ba419c4bb
