@@ -156,6 +156,16 @@ The filing model owns Browse and Find commands, row-boundary restrictions, liter
 
 The kit supplies the typed binding pair, physical key spelling, manifest JSON serializer, and Markdown code-span and table rendering. The generator produces each artifact directly from the Haskell design. [Comparison and shared API](https://github.com/black-belt-badger/tui-mockup-kit/blob/554c0eacfb41bcc8f5cadf63bf68789414eb31b8/README.md#generating-binding-manifests-and-user-guides)
 
+### From filing bindings to scenes
+
+`bindingsJSON` numbers the four rows in `sample` and emits one Browse scene per row, followed by `editing` and `noMatch`. It reuses `rowBindings i` from the chart generator: the first row omits Up, the last omits Down. Browse ignores pasted shortcuts. Both Find scenes accept pasted text. [Filing projection](../design/Bindings.hs) · [Chart and row bindings](../design/Interaction.hs)
+
+The model already uses the kit’s `PhysicalKey`. For each available `Bind k action`, the manifest takes the key, calls the local `eventName` and passes the payload flag to `bindEvent`. For example, Browse maps both `/` and `q` to `char` and sends the actual character. In Find, the `text` fallback sends printable input as `char`; Esc sends `escape` without a payload. SCXML maps those events to transitions and effects. The manifest contains the input mapping.
+
+The six scenes each offer wide, scene-specific standard and compact views in that priority order. Across 18 view entries they reuse eight Studio template names. Wide views select the filing and show the authored comparison pane for the paired filings or copy the scene’s detail pane otherwise. Find adds a query input; the compact no-match view also supplies the miss label. Those choices require the filing model. [Generated manifest](generated/bindings.json)
+
+Keep the projection local. The kit already supplies the binding pair, key spelling, `bindEvent`, scene/view/slot types and ordered JSON writer. A list helper would still need the demo to specify which bindings exist and what event and payload each one sends.
+
 ## Ownership of setup and terminal playback
 
 Run `bash mockup/setup.sh` once. The demo installs its locked npm dependencies and delegates the pinned Studio build to the installed kit. Run `./play` to open the hand-authored filing control, or use `./play --generated` for the Haskell-generated filing bundle. Help works before setup, and playback works offline after setup.
