@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 helper=mockup/node_modules/@black-belt-badger/tui-mockup-kit/test/tmux.sh
 if [[ ! -f $helper ]]; then echo 'Run bash mockup/setup.sh first.' >&2; exit 1; fi
 bash "$(dirname "$helper")/player-startup.sh"
+bash "$(dirname "$helper")/player-runtime.sh"
 source "$helper"
 terminal_test_init
 
@@ -21,7 +22,7 @@ send_keys Down
 terminal_wait_for 'Selected   10-K ' 'Annual report   /   Period ended 2025-09-30'
 paste_text 'q'
 send_keys / q Enter
-terminal_wait_for 'No exact match'
+terminal_wait_for 'No exact match' 'q│' '0000000099-25-000017'
 # The existing q counts towards the 20 characters. Controls never submit or quit.
 paste_text $'/ A-\003\t\nκ!12345678901234567890'
 terminal_wait_for 'q/ A-123456789012345│'

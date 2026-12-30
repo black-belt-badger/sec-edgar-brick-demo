@@ -335,3 +335,15 @@ tests terminal eligibility, mode changes, first-frame failure and restoration.
 Run `bash ci/verify.sh`, `bash mockup/terminal-test.sh --generated` and
 `node mockup/brick-traces.mjs` after setup.
 [Shared startup contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/bd2e66e9aafc9ada47c3aaccacbdcaab84e0d20a/README.md#startup-and-the-first-frame)
+
+### Find misses and runtime exceptions
+
+A failed form lookup keeps Find open with its current draft and selected filing. In the terminal scenario the miss shows `q` on accession `0000000099-25-000017`. Editing the query or cancelling still works. The filing tests own the selection, draft, message and subsequent action.
+
+Exceptions escaping terminal input handling or rendering follow the kit’s
+fatal-error path. Its neutral tests check a diagnostic, exit status 1 and
+restoration after a successful frame and keypress. The local terminal suite
+runs the installed player fault tests. The native fault probe lives in the kit.
+Run `bash mockup/terminal-test.sh --generated` and
+`node mockup/brick-traces.mjs` after setup and build.
+[Shared runtime failure contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/4e5cdecd4ffa869c5d84ecc5e2e4207171f9672c/README.md#input-and-redraw-failures-after-startup)
