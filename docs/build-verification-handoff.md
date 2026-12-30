@@ -183,3 +183,18 @@ Keep both `mockup/package.json` and the npm-generated `mockup/package-lock.json`
 **Decision.** #52 covers the remaining cross-package-manager check as proposed. Keep the two lockfiles and test commands local. An additional Common tooling issue would duplicate work already assigned to npm, the kit or the demos.
 
 **Verification.** In a fresh clone of each demo, with cached packages and a link to its provisioned renderer, `npm --prefix mockup ci --offline --ignore-scripts --no-fund --no-audit` and `npm --prefix mockup test` passed. SEC/EDGAR ran four contract checks per board and eight original plus nine generated filing tests. Ollama ran four contract and eleven replay tests. Both npm files in each clone matched their committed bytes after the install and test.
+
+## Starter executable ownership
+
+Keep each `app/Main.hs` in its demo. Both files are 22 lines. The four differing lines contain the usage string, title, walkthrough description and link to the current CLI. The shared code reads the argument list, selects an output stream and formats static text. The starter component depends only on `base`; the separate Haskell design generator already depends on `tui-mockup-kit`, and `./play` launches the interactive mockup. [SEC/EDGAR source](https://github.com/black-belt-badger/sec-edgar-brick-demo/blob/b41bd93f8eabcf02ff54b5c30ece8c2660c2537f/app/Main.hs) · [Ollama source](https://github.com/black-belt-badger/ollama-brick-demo/blob/cd0c2a6a8ebc7473cac066e6a5eaac5712a1fc94/app/Main.hs)
+
+| Invocation | stdout | stderr | Exit |
+| --- | --- | --- | --- |
+| No arguments or exactly `--help` | Identical four-line overview ending in usage | Empty | 0 |
+| Other argument lists | Empty | One usage line for that executable | 1 |
+
+SEC/EDGAR owns the filing walkthrough and link to its filing browser and plain summary. Ollama owns the recorded-workflow introduction, interrupted-stream example and link to its workflow CLI. Each owns its command name, supported arguments and CLI smoke checks in `ci/verify.sh`.
+
+A kit helper would take the demo’s text as input and wrap the existing three-case dispatch. That adds a library dependency to each starter for behavior unrelated to bundle generation or playback. Revisit extraction if both starters acquire a common operation such as loading and validating a bundle. That operation could live in the kit while the public command lines stay local.
+
+Verified each compiled executable from an empty directory with no arguments, `--help`, `-h`, `--invalid`, a positional argument, `--help extra` and repeated `--help`. Exit codes and both output streams matched the table in all fourteen runs. The local CI scripts exercise the no-argument, help and invalid-option cases.
