@@ -77,22 +77,13 @@ from their own chart compiler. No transition target appears in the manifest.
 
 ## Applying the binding contract
 
-The library maintains the [version 1 contract](https://github.com/black-belt-badger/tui-mockup-kit/tree/85f1a4ff47f53ad35587ab37557ef3099cb4e2e5#binding-manifest-v1). It defines input dispatch, viewport selection and each supported slot.
+The generated filing manifest joins `filings.scxml` to `filings.tui.yaml`. Its six scenes cover the four selected rows plus `editing` and `noMatch`. The two Find leaves inherit their events from the chart’s `find` parent. Each leaf lists its own physical keys. The parent and its shallow-history target need no screen entry. [Generated manifest](generated/bindings.json) · [Version 1 player contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/829d9bf86bad03f7c4f011607817a4f0bac8b0da/README.md#binding-manifest-v1)
 
-For example, compact Find selects a card by `selected`, retains items tagged
-`keepOnFind` and appends `compactFind`. It fills the input from `query` and,
-on a miss, changes the hint. The YAML supplies even the spacer. Ollama's
-wide pause needs only `right`, `text` and three `flag` slots. The price and
-the meaning of an incomplete response stay in the Haskell design.
+**Follow a failed search.** In Browse, slash sends `char` with `/` as its payload and the chart enters Find. Type or paste `q` there and the `text` fallback sends `char` with `q`. The chart appends it to `query`. Enter sends `enter` without a payload. With no matching form, the chart enters `noMatch` and keeps the selected filing. The four Browse scenes ignore paste, so pasting `q` in Browse cannot activate its quit shortcut. [Filing chart](generated/filings.scxml)
 
-These are local conventions. Studio still renders its static examples
-independently. The manifest contains no code, general expressions or
-module paths. **Use trusted local bundles only.** SCXML still evaluates
-ECMAScript expressions. The preflight restricts elements to the examples'
-single-leaf vocabulary and checks references, key/event coverage, slot
-types and viewport ordering. It runs a disposable chart and renders
-sample layouts. It cannot prove a guard correct, verify every future
-snapshot or establish that a bundle is safe to run.
+**Read that result at two sizes.** The wide view selects a results row from `selected`, copies the detail pane and keys bar from the no-match template, and fills the Find input from `query`. At 40×10 the compact `noMatch` view first uses `content` to retain the selected card’s `keepOnFind` items and append `compactFind`. Then `input` fills the inserted field and `label` changes the hint to the `miss` fragment. Slot order matters because those nodes arrive with the fragment. The six scenes have 18 ordered view entries sharing eight template names. Across them the filing design uses `select`, `copy`, `pane`, `content`, `input` and `label`. [Studio board](generated/filings.tui.yaml)
+
+The demo owns row order, the comparison pair, match and cancel behavior, and the wording and placement of the miss. The player supplies dispatch and projection. From this checkout, `./play --generated --check` preflights the generated bundle and `npm --prefix mockup test` exercises the filing scenarios. [Haskell projection](../design/Bindings.hs) · [Filing tests](../mockup/test.mjs)
 
 ## Reproduce the checks
 
