@@ -156,6 +156,16 @@ The filing model owns Browse and Find commands, row-boundary restrictions, liter
 
 The kit supplies the typed binding pair, physical key spelling, manifest JSON serializer, and Markdown code-span and table rendering. The generator produces each artifact directly from the Haskell design. [Comparison and shared API](https://github.com/black-belt-badger/tui-mockup-kit/blob/554c0eacfb41bcc8f5cadf63bf68789414eb31b8/README.md#generating-binding-manifests-and-user-guides)
 
+### What the filing model checks at compile time
+
+In [Model.hs](../design/Model.hs), `Command mode` indexes commands by the input mode in which they are legal. The two tables have types `[Binding Browse]` and `[Binding Find]`, where `Binding mode = BindingOf PhysicalKey (Command mode)` after expanding the local `Key` alias. Esc can therefore mean `Quit` in Browse and `Cancel` in Find. Putting `Quit` in the Find table fails to type-check. The index describes the source mode. For example, `Begin :: Command Browse` gives no target state in its type.
+
+The four selected filings share Browse, and the editing and no-match states share Find. [Interaction.hs](../design/Interaction.hs) filters `Previous` off the first row and `Next` off the last, and defines where `Begin` and `Submit` lead. Row order, the original/amendment pair and which matching filing to select are filing decisions. Giving every row its own type would add no information to the command tables.
+
+A separate GADT, `Field r`, lets the summary put a form, a date and an accession in one ordered list. Each constructor packages a field name and a formatter for that field’s actual Haskell type. For example, the accession formatter accepts `Accession`. GHC checks that agreement. The demo chooses which fields to show, their labels, widths and the fallback for a missing primary document. [The generator](../design/Generate.hs) checks field coverage and fixture identifiers. [The design checks](../design/check.sh) exercise both failure points by putting `Quit` in Find and adding an unreviewed filing field.
+
+Keep both GADTs here. Ollama needs phase-indexed pages and route-dependent bindings, and has no corresponding record-field projection. The kit’s ordered key/action pairs and physical key vocabulary already cover the common operation. [Replay model](https://github.com/black-belt-badger/ollama-brick-demo/blob/0ec477f17c4867eb0668719806f16f005d811986/design/Model.hs)
+
 ### From filing bindings to scenes
 
 `bindingsJSON` numbers the four rows in `sample` and emits one Browse scene per row, followed by `editing` and `noMatch`. It reuses `rowBindings i` from the chart generator: the first row omits Up, the last omits Down. Browse ignores pasted shortcuts. Both Find scenes accept pasted text. [Filing projection](../design/Bindings.hs) · [Chart and row bindings](../design/Interaction.hs)
