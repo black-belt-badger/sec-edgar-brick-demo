@@ -74,9 +74,9 @@ executables:
     ghc-options: -Wall -Wcompat -threaded
     dependencies:
       - base >= 4.20 && < 4.21
-      - brick
-      - vty
-      - bytestring
+      - brick >= 2.9 && < 2.10
+      - vty >= 6.4 && < 6.5
+      - bytestring >= 0.12 && < 0.13
       - tui-mockup-kit == 0.1.2.0
   sec-edgar-brick-demo-generate:
     source-dirs: design
@@ -94,6 +94,6 @@ tests:
     ghc-options: -Wall -Wcompat
     dependencies:
       - base >= 4.20 && < 4.21
-      - aeson
-      - containers
+      - aeson >= 2.2 && < 2.3
+      - containers >= 0.7 && < 0.8
       - tui-mockup-kit == 0.1.2.0
