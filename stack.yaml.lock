@@ -5,15 +5,15 @@
 
 packages:
 - completed:
-    commit: cab03712970ff7b28936dd0060aaa91ba419c4bb
+    commit: f8c5a5f71c65f8cdf321ab867b47a29734cd0e25
     git: https://github.com/black-belt-badger/tui-mockup-kit.git
     name: tui-mockup-kit
     pantry-tree:
-      sha256: 1034c0dca13056273cd987e65f17695f178d1ce5ade21dceda587f5fbd3248d9
-      size: 1197
+      sha256: 46ce22175f34e4d5915bf3956eb75fe17348b6b03301b8d7bb74c70658aeed0d
+      size: 1250
     version: 0.1.2.0
   original:
-    commit: cab03712970ff7b28936dd0060aaa91ba419c4bb
+    commit: f8c5a5f71c65f8cdf321ab867b47a29734cd0e25
     git: https://github.com/black-belt-badger/tui-mockup-kit.git
 snapshots:
 - completed:
