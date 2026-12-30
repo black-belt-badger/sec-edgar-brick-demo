@@ -12,10 +12,21 @@ Compared the checked-in build, CI and mockup scripts at [SEC/EDGAR aa41e0a](http
 | --- | --- | --- |
 | `make build` | Both 9-line Makefiles compile, create a temporary directory, run the generator, check four paths, copy them and clean up. Only executable and artifact names differ. | #48 handles staging, inventory and installation. The demo retains its build entry point and Stack package configuration. |
 | `ci/verify.sh` | Both 24-line scripts are identical after substituting the executable and expected title. They snapshot the reviewed directory, run the updating build, diff it, exercise the starter and run `stack sdist`. | #48 supplies read-only drift checking. #49 verifies the resulting archive. Each demo retains the starter's help, error text and exit assertions. |
-| `design/check.sh` | Both compile the generator with warnings as errors, compare all four files and regenerate in a private copy after editing Haskell. | Reuse #48 for the baseline comparison. Preserve the mutant inputs, compiler diagnostic checks and live assertions in each demo. Pass an explicit generator invocation when testing modified sources. |
+| `design/check.sh` | Both compile the generator with warnings as errors, compare all four files and regenerate in a private copy after editing Haskell. | Reuse #48 for the baseline comparison. The kit runs the shared rebinding check. Each demo supplies its source edits, expected screens, key trace and compiler diagnostics. Pass an explicit generator invocation when testing modified sources. |
 | GitHub Actions | The 23-line workflows are byte-identical. They run the CI script and check the Cabal file and Stack lock for drift. Terminal and mutation checks have separate entry points. | Demo CI calls the delivered tools and keeps its triggers, Stack setup and metadata checks. |
 | `mockup/setup.sh`, `play`, `mockup/check-shared.sh` | All three files are byte-identical. They install pinned playback dependencies, launch the player or stage the other demo's bundle and drive its tmux test. | This is player integration. The kit owns reusable playback behavior. Each demo owns its invocation and scenario assertions. |
 | npm and terminal tests | Both run the kit's contract tests on their bundle. SEC also runs its hand-authored control. The tmux tests differ in keys, visible evidence and outcomes. | The kit maintains contract expectations. EDGAR owns Find, filing identity and history. Ollama owns routes, costs and the three endings. |
+
+## What the two design checks share
+
+Both `design/check.sh` scripts run a generator against reviewed output, change one Haskell binding in a private copy, then exercise the regenerated bundle. The kit's `assertKeyRebinding` checks the old and new wording on selected Studio screens and in the guide, presses the declared keys, checks the active SCXML leaf after each key, and returns the final chart data. [Kit testing API](https://github.com/black-belt-badger/tui-mockup-kit/blob/3ef29ce22acf6d35a020efa37a320236b1d5c146/README.md#checking-a-regenerated-key-binding)
+
+| Demo | Expectations owned by the demo |
+| --- | --- |
+| SEC/EDGAR | Six Browse layouts replace `/ find form` with `? find form`. From the amendment, `/` leaves Browse in place, `?` opens Find, and a subsequent `/` sets the query to a literal slash. The wrong-mode Quit and unreviewed filing field must still fail generation for the expected reasons. |
+| Ollama | Nine Pause layouts replace `x drop` with `z drop`. On the daemon route, `x` leaves Pause in place and `z` reaches Incomplete. The replay generator must reject a duplicate shortcut and Reset during Review. |
+
+The initial four-file comparison is the adoption point for #48. A deliberately rebound bundle differs from the reviewed baseline by design. Its expected key behavior comes from the demo. #49 starts from the original members of an actual Stack source archive and compares them with fresh output from its packaged sources. Both tooling issues are open.
 
 ## Consumer inputs for both issues
 

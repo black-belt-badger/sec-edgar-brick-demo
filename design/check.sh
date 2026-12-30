@@ -19,26 +19,19 @@ sed -i "s|Literal '/'|Literal '?'|" "$tmp/Model.hs"
 generate "$tmp"
 (cd mockup && node --input-type=module - "$tmp" <<'JS'
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { compileDocument } from './.studio/dist/index.js';
-import { loadPlayer } from '@black-belt-badger/tui-mockup-kit';
-const read = file => readFileSync(process.argv[2] + '/' + file, 'utf8');
-const frames = compileDocument(read('filings.tui.yaml')).screens;
-const player = await loadPlayer(process.argv[2] + '/bindings.json');
-const chart = await player.start();
-try {
-  for (const [key, state] of [['/', 'amendment'], ['?', 'editing'], ['/', 'editing']]) {
-    await player.press(chart, key);
-    assert.equal(chart.activeStateIds().at(-1), state);
-  }
-  assert.equal(chart.snapshot().query, '/');
-  for (const screen of frames.filter(s => !['editing','noMatch'].includes(s.name))) {
-    const grid = screen.cells.map(row => row.map(c => c.char).join('')).join('\n');
-    assert.ok(grid.includes('? find form') && !grid.includes('/ find form'));
-  }
-  assert.ok(read('guide.md').includes('| `?` | Open Find'));
-} finally { chart.dispose(); }
-console.log('PASS rebinding Find changes the board, chart, player bindings and manual together');
+import test from 'node:test';
+import { assertKeyRebinding } from '@black-belt-badger/tui-mockup-kit/testing';
+
+test('rebinding Find updates the hints and guide and keeps slash literal in the field', async t => {
+  const data = await assertKeyRebinding(t, process.argv[2], {
+    selectScreen: name => !['editing', 'noMatch'].includes(name),
+    screenCount: 6,
+    hint: { before: '/ find form', after: '? find form' },
+    guide: { before: '| `/` | Open Find', after: '| `?` | Open Find' },
+    steps: [['/', 'amendment'], ['?', 'editing'], ['/', 'editing']],
+  });
+  assert.equal(data.query, '/');
+});
 JS
 )
 
