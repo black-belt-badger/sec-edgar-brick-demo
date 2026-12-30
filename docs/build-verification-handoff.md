@@ -13,7 +13,7 @@ Compared the checked-in build, CI and mockup scripts at [SEC/EDGAR aa41e0a](http
 | `make build` | Both 9-line Makefiles compile, create a temporary directory, run the generator, check four paths, copy them and clean up. Only executable and artifact names differ. | #48 handles staging, inventory and installation. The demo retains its build entry point and Stack package configuration. |
 | `ci/verify.sh` | Both 24-line scripts are identical after substituting the executable and expected title. They snapshot the reviewed directory, run the updating build, diff it, exercise the starter and run `stack sdist`. | #48 supplies read-only drift checking. #49 verifies the resulting archive. Each demo retains the starter's help, error text and exit assertions. |
 | `design/check.sh` | Both compile the generator with warnings as errors, compare all four files and regenerate in a private copy after editing Haskell. | Reuse #48 for the baseline comparison. The kit runs the shared rebinding check. Each demo supplies its source edits, expected screens, key trace and compiler diagnostics. Pass an explicit generator invocation when testing modified sources. |
-| GitHub Actions | The 23-line workflows are byte-identical. They run the CI script and check the Cabal file and Stack lock for drift. Terminal and mutation checks have separate entry points. | Demo CI calls the delivered tools and keeps its triggers, Stack setup and metadata checks. |
+| GitHub Actions | The 23-line workflows are byte-identical. They run the CI script and check the Cabal file and Stack lock for drift. Terminal and mutation checks have separate entry points. | The demo owns its triggers and test policy. The proposed reusable workflow owns runner setup and executes the metadata check. See [GitHub Actions ownership](#github-actions-ownership). |
 | `mockup/setup.sh`, `play`, `mockup/check-shared.sh` | All three files are byte-identical. They install pinned playback dependencies, launch the player or stage the other demo's bundle and drive its tmux test. | This is player integration. The kit owns reusable playback behavior. Each demo owns its invocation and scenario assertions. |
 | npm and terminal tests | Both run the kit's contract tests on their bundle. SEC also runs its hand-authored control. The tmux tests differ in keys, visible evidence and outcomes. | The kit maintains contract expectations. EDGAR owns Find, filing identity and history. Ollama owns routes, costs and the three endings. |
 
@@ -113,3 +113,37 @@ These are consumer observations using the existing Make, Stack and archive comma
 1. Common tooling delivers #48 with a landed SHA, green push CI, an offline Stack example, test results and limits. Both demos pin it and compare old and new results. Preserve `make build` as the updating entry point and use check mode in CI.
 2. Common tooling delivers #49 against the same declaration. Each demo feeds its new `stack sdist` archive to the verifier, including a clean-extraction run and negative archive fixtures in the tooling tests.
 3. Consumer adoption can remove the duplicated staging, copying and comparison steps once both demos pass. Each demo continues to run its own key-change, wrong-mode, playback and terminal checks.
+
+## GitHub Actions ownership
+
+Keep a caller workflow in each demo. Give Common tooling the single Stack verification job through `workflow_call`. Both 23-line files have the same bytes. An upgrade to the runner or setup action can then be reviewed once upstream, and each demo can adopt it by changing one commit pin. The job already has a stable interface in both repositories: run `bash ci/verify.sh` from the package root, then check tracked build metadata for drift. [SEC/EDGAR workflow](https://github.com/black-belt-badger/sec-edgar-brick-demo/blob/e3a04cc4d64475a8dddb9be0e2a992e291c119bc/.github/workflows/ci.yml) · [Ollama workflow](https://github.com/black-belt-badger/ollama-brick-demo/blob/1dee9959528b27f7e50ebac04ede0698e6272fff/.github/workflows/ci.yml) · [Common tooling proposal #51](https://github.com/black-belt-badger/haskell-verification-tools/issues/51)
+
+| Owner | Decision or operation |
+| --- | --- |
+| Demo caller | Workflow name `CI`, caller job ID `offline`, all current `pull_request` triggers, pushes to `main`, and the `contents: read` permission ceiling. Pin the called workflow by its full landed commit SHA. Pass GHC and Stack versions as strings matching this demo’s `stack.yaml`. Each demo owns its required-check settings and the choice to upgrade. |
+| Common tooling job | Ubuntu 24.04, 15-minute timeout, full-SHA checkout and Haskell setup actions, `persist-credentials: false`, Stack enabled and Cabal index update disabled. Run the fixed local script, then `git diff --exit-code -- '*.cabal' stack.yaml.lock`. Preserve the existing failure behavior. The call requires no secrets. |
+| Demo verification | `ci/verify.sh` owns the build entry point, starter CLI expectations and source archive invocation. Each demo owns its generator, output inventory and decision to schedule its design, npm or tmux suites. Today those suites have separate entry points. |
+
+**Proposed caller shape.** Replace the SHA placeholder only after Common tooling publishes the workflow. The proposed file path and two string inputs are the interface for #51.
+
+```yaml
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  offline:
+    uses: black-belt-badger/haskell-verification-tools/.github/workflows/stack-verify.yml@<full-landed-commit-sha>
+    with:
+      ghc-version: '9.10.3'
+      stack-version: '3.11.1'
+```
+
+GitHub calls a reusable workflow at the job level. Its checkout defaults to the caller’s repository, so the script and package metadata come from the demo under test. The called job can retain or reduce the caller’s token permissions. The fixed script path gives the two callers the same interface without passing shell commands or inherited secrets. [GitHub workflow reuse](https://docs.github.com/en/actions/concepts/workflows-and-actions/reusing-workflow-configurations) · [Supported caller keywords and permissions](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations)
+
+**Adoption evidence.** The current successful main runs each report a job named `offline`. On 30 December 2026 both demo repositories and Common tooling were public, both demos allowed Actions, and GitHub reported no active rules or required status checks on either demo’s `main`. On a pilot PR, record the check name GitHub actually emits for the nested job and compare it with the branch settings at adoption time. Exercise a successful caller, a failing local script, and tracked Cabal or lockfile drift. Record the PR and landed push runs with the workflow SHA, then adopt that SHA in the second demo. Reverting the caller change restores the existing job. [SEC/EDGAR baseline run](https://github.com/black-belt-badger/sec-edgar-brick-demo/actions/runs/52615231948) · [Ollama baseline run](https://github.com/black-belt-badger/ollama-brick-demo/actions/runs/52615209621)
+
+#51 can run the current verification scripts independently of the generator runner and archive verifier. When #48 and #49 land, each demo can adopt their commands inside its own script while keeping the same caller interface. [Generator runner #48](https://github.com/black-belt-badger/haskell-verification-tools/issues/48) · [Source archives #49](https://github.com/black-belt-badger/haskell-verification-tools/issues/49)
