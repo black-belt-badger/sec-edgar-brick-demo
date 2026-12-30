@@ -1,5 +1,13 @@
 # SEC EDGAR Brick demo
 
+## Parked on 31 December 2026
+
+We integrated an offline filing browser in [PR #73](https://github.com/black-belt-badger/sec-edgar-brick-demo/pull/73). Its six Browse and Find scenarios passed 36 comparisons between Brick and the generated player across three terminal sizes in colour and monochrome. The four synthetic filings let a reader compare an amendment with its original and see when a primary document is unavailable.
+
+The Haskell model supplies the bindings for both implementations. Playing the same tasks in each caught missing form examples and filing titles that a successful build alone could miss. We have checked behavioral agreement. Whether Find is easy for a finance professional to discover is still an open question.
+
+**When we resume**, follow the [filing field test](docs/filing-field-test.md). Have someone locate the 8-K in the native browser and explain what they would do when its document is unavailable. Record where they hesitate before changing the design. Run `./play --generated` to compare the reference. SQLite persistence and live downloads are future work. Acquisition, bulk import and corrections are tracked in [#9](https://github.com/black-belt-badger/sec-edgar-brick-demo/issues/9), [#10](https://github.com/black-belt-badger/sec-edgar-brick-demo/issues/10) and [#11](https://github.com/black-belt-badger/sec-edgar-brick-demo/issues/11).
+
 Build the demo and regenerate its four design artifacts with `make build`. The generator and terminal player use the same pinned revision of [tui-mockup-kit](https://github.com/black-belt-badger/tui-mockup-kit). Each demo owns its Haskell design and acceptance tests. Playback uses the checked-in bundle.
 The [shared generator comparison](https://github.com/black-belt-badger/tui-mockup-kit/blob/ab6fd38219fd9ff272871708d57ed805bea7ee96/README.md#comparison-at-extraction) records which Studio and SCXML rules the kit owns. Filing comparisons, Find and selection history live in this demo.
 
