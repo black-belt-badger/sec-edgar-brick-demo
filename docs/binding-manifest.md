@@ -644,7 +644,7 @@ The six filing scenarios passed at 40×10, 80×16 and 132×15 in color and with
 
 ## CatchInfo on terminal disconnect
 
-Stack and npm pin `tui-mockup-kit` at `21e8613586d23241ab49d9b5c98f353d72849f0e`.
+The CatchInfo tests used `tui-mockup-kit` at `21e8613586d23241ab49d9b5c98f353d72849f0e`.
 On Linux 6.12.122 the supervisor drove `sec-edgar-brick-demo --browse` to Find (`Esc cancel`) on separate 132×20 PTYs.
 A temporary threaded test build installed the kit's `CatchInfo` handler around
 the demo's `Main.main` before Brick took over. The parent waited for each
@@ -669,6 +669,39 @@ repeated 20 times. The parent checked the restored mask and disposition and
 saw a normal exit of 129 in all 160 trials within the eight-second wait
 deadline. The stock executable also exited normally with 129 in all 80
 back-to-back disconnects under its ordinary signal policy.
+
+`bash ci/verify.sh` regenerated the layout, SCXML, binding manifest and user
+guide byte-for-byte, passed the Haskell tests and built the source distribution.
+`npm --prefix mockup test` and `bash mockup/terminal-test.sh --generated` passed.
+All six filing scenarios passed at 40×10, 80×16 and 132×15
+in color and with `NO_COLOR=1` (36 comparisons against the generated reference
+using `node mockup/brick-traces.mjs`).
+
+## CatchInfoOnce on terminal disconnect
+
+Stack and npm pin `tui-mockup-kit` at `0dd068915dc6d319e62dbfd3889754a925ba9733`.
+On Linux 6.12.122 the supervisor opened Find (`Esc cancel`) through `sec-edgar-brick-demo --browse` on separate
+132×20 PTYs. A temporary threaded build installed the kit's `CatchInfoOnce`
+fixture around the demo's `Main.main`. Each child recorded one callback. The
+two close orders provided independent samples of kernel and user-sent SIGHUP.
+
+| First master closed | Delivery to the restored caller | Normal exit 129 |
+|---|---|---:|
+| Controlling PTY | Brick consumed the kernel HUP. A fresh supervisor-sent HUP fired the restored handler. | 80/80 |
+| Other PTY | The controlling master closed in caller cleanup. Its kernel HUP fired the restored handler. | 80/80 |
+
+Both sources yielded `siginfoSignal=1`, `siginfoError=0` and
+`siginfoSpecific=NoSignalSpecificInfo` with GHC 9.10.3 and `unix-2.8.7.0`.
+Four additional `strace -f` runs verified the native `SI_KERNEL` and
+`SI_USER` codes, the callback record and normal process exit.
+
+Each row covers both choices of controlling terminal and both starting HUP
+masks, repeated 20 times. After delivery the parent observed the default HUP
+disposition, the original mask and no pending HUP. In 80 separate controls
+a second unblocked HUP terminated the child by signal with just one payload
+on record. The stock executable also exited normally with 129 in all 80
+back-to-back disconnects under its ordinary signal policy.
+[Caller fixture](https://github.com/black-belt-badger/tui-mockup-kit/blob/0dd068915dc6d319e62dbfd3889754a925ba9733/brick/test/PasteProbe.hs) · [PTY assertions](https://github.com/black-belt-badger/tui-mockup-kit/blob/0dd068915dc6d319e62dbfd3889754a925ba9733/test/terminal-loss.rb)
 
 `bash ci/verify.sh` regenerated the layout, SCXML, binding manifest and user
 guide byte-for-byte, passed the Haskell tests and built the source distribution.
