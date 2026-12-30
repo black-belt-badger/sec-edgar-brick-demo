@@ -381,16 +381,25 @@ also ran this demo's generated terminal scenario in monochrome.
 
 ## Physical disconnect of the installed executable
 
-Stack and npm both pin `tui-mockup-kit` at
-`17e8d9082cb023ba584bb7ab193735de7a2ae965`. A Linux supervisor launched the installed
-`sec-edgar-brick-demo --browse` as the foreground session leader on a fresh
-132×20 PTY. It opened Find and waited for `Esc cancel`, verified the
-foreground process group, then closed the last PTY master. In 100 of 100 runs,
-the parent observed `WIFEXITED` with `WEXITSTATUS == 129`. Vty wrote a
-`setTerminalAttributes` I/O diagnostic to the separate stderr during disconnect.
-[Shared fix and regression test](https://github.com/black-belt-badger/tui-mockup-kit/blob/17e8d9082cb023ba584bb7ab193735de7a2ae965/README.md#brick-disconnect-and-the-parents-wait-status)
+With the earlier kit pin `17e8d90`, the installed demo exited normally with
+129 on physical disconnect, but Vty printed `setTerminalAttributes` to an
+independent stderr. Stack and npm now pin
+`af96140c418d65ef7f5721746e0ba38722c654a1`. The shared Linux runner checks for a hung-up
+input when Vty’s resume callback gets `EIO` reapplying terminal attributes.
+The kit tests that the same error still reports on a live PTY.
+[Trace and shared regression](https://github.com/black-belt-badger/tui-mockup-kit/blob/af96140c418d65ef7f5721746e0ba38722c654a1/README.md#vty-diagnostics-on-a-disconnected-input)
+
+A Linux supervisor ran the installed `sec-edgar-brick-demo --browse` in a fresh
+132×20 PTY. It opened Find and waited for `Esc cancel`, verified the child
+owned the foreground process group and controlling session, then closed the last
+PTY master. In 100 of 100 runs, the parent observed `WIFEXITED` with
+`WEXITSTATUS == 129` (raw status 33024). Captured stderr totaled zero bytes.
 
 `bash ci/verify.sh` regenerated the Studio YAML, SCXML, bindings and guide
 byte-for-byte. `npm --prefix mockup test` and the generated-player terminal
 suite passed. `node mockup/brick-traces.mjs` passed all six filing scenarios
 at three sizes, both in color and with `NO_COLOR=1`.
+
+The JavaScript player's separate input-only PTY check returned 1 once during
+verification. The complete generated-player suite passed on rerun, as did 50
+isolated repetitions of the input-only check. Its cause is unconfirmed.
