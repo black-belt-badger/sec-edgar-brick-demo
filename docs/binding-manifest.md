@@ -712,7 +712,7 @@ using `node mockup/brick-traces.mjs`).
 
 ## SIGHUP handler and effective action mask
 
-Stack and npm pin `tui-mockup-kit` at `9bc544965deffc816a11a2b93d86343e67011984`.
+At this check Stack and npm pinned `tui-mockup-kit` at `9bc544965deffc816a11a2b93d86343e67011984`.
 On Linux 6.12.122, the PTY supervisor drove `sec-edgar-brick-demo --browse` to Find (`Esc cancel`) on separate 132×20 PTYs.
 A temporary threaded build wrapped the demo's `Main.main` in the kit's
 `observeMaskedCaller` fixture. It installed a Haskell `Catch` callback with
@@ -742,3 +742,34 @@ guide byte-for-byte, passed the Haskell tests and built the source distribution.
 All six filing scenarios passed at 40×10, 80×16 and 132×15
 in color and with `NO_COLOR=1` (36 comparisons against the generated reference
 using `node mockup/brick-traces.mjs`).
+
+## Native SIGHUP handler and non-empty action mask
+
+Stack and npm pin `tui-mockup-kit` to `c91d267f4b375767ca8ffe4c0eccc48d6f8758ac`. On Linux 6.12.122
+the supervisor drove Find in `--browse` (confirmed by `Esc cancel`) at 132×20 before closing either PTY.
+
+| Process under test | What was varied | Normal exit 129 |
+|---|---|---:|
+| Installed Brick executable | Stdin or stdout closed first, either endpoint controlling | 80/80 |
+| Demo’s `Main.main` called by a native-handler fixture | Same four cases, with SIGHUP initially blocked or unblocked | 160/160 |
+
+Each combination ran 20 times. The stock executable received back-to-back
+master closes. For the restoration check a temporary threaded executable ran
+the same demo entry point inside the kit’s `observeNativeCaller`. The caller
+installed a C function with `sigaction` before entering Brick. The supervisor
+closed the second master during caller cleanup and required normal process
+exit within eight seconds. [Caller fixture](https://github.com/black-belt-badger/tui-mockup-kit/blob/c91d267f4b375767ca8ffe4c0eccc48d6f8758ac/brick/test/PasteProbe.hs) · [PTY supervisor](https://github.com/black-belt-badger/tui-mockup-kit/blob/c91d267f4b375767ca8ffe4c0eccc48d6f8758ac/test/terminal-loss.rb)
+
+The fixture checked the original function pointer, `SA_RESTART`, and exactly
+`{SIGUSR1, SIGTERM}` in `sa_mask` before takeover, on return to caller cleanup,
+and after delivery. The native handler ran once and observed both signals
+blocked while executing. With the controlling PTY closed first, Brick consumed
+the kernel HUP and the fixture received a fresh supervisor-sent HUP. With the
+peer closed first, the controlling close delivered the kernel HUP to the
+restored handler. The caller thread also recovered its original blocked-signal
+mask, including SIGUSR2. [Native mask and callback checks](https://github.com/black-belt-badger/tui-mockup-kit/blob/c91d267f4b375767ca8ffe4c0eccc48d6f8758ac/brick/test/hup-action-mask.c)
+
+`bash ci/verify.sh` regenerated the four artifacts byte-for-byte, passed the
+Haskell tests and built the source distribution. `npm --prefix mockup test`
+and `bash mockup/terminal-test.sh --generated` passed. All six filing scenarios passed at 40×10, 80×16 and 132×15 (36 comparisons)
+using `node mockup/brick-traces.mjs` in color and with `NO_COLOR=1`.

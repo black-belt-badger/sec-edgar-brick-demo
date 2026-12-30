@@ -9,7 +9,7 @@
     "test": "bash node_modules/@black-belt-badger/tui-mockup-kit/test/launcher.sh .. && for bundle in ../docs/mockups ../docs/generated; do MOCKUP_BUNDLE_DIR=$bundle node node_modules/@black-belt-badger/tui-mockup-kit/test/contract.mjs || exit 1; done && node --test test.mjs && EDGAR_GENERATED=1 node --test test.mjs"
   },
   "dependencies": {
-    "@black-belt-badger/tui-mockup-kit": "https://codeload.github.com/black-belt-badger/tui-mockup-kit/tar.gz/9bc544965deffc816a11a2b93d86343e67011984",
+    "@black-belt-badger/tui-mockup-kit": "https://codeload.github.com/black-belt-badger/tui-mockup-kit/tar.gz/c91d267f4b375767ca8ffe4c0eccc48d6f8758ac",
     "tui-studio": "file:.studio"
   }
 }
