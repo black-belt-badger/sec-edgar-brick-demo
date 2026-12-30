@@ -43,6 +43,10 @@ See the [screen examples](docs/mockups/README.md) and the
 
 ## Design research
 
+[How much of two terminal mockups can we share?](docs/shared-mockups/README.md)
+compares the EDGAR and Ollama generators. A reproducible experiment measures
+a common Haskell module and runs both demos through one terminal driver.
+
 [The free walkthrough and deferred data backlog](docs/roadmap.md) gives
 the verification order, the short blog demonstration and the three linked
 milestones. The example uses today's SEC libraries. Historical acquisition

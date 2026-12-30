@@ -20,6 +20,13 @@ tested-with:
     GHC == 9.10.3
 extra-source-files:
     README.md
+    docs/shared-mockups/README.md
+    docs/shared-mockups/lab/Kit.hs
+    docs/shared-mockups/lab/engine.mjs
+    docs/shared-mockups/lab/controls.mjs
+    docs/shared-mockups/lab/rehearse.sh
+    docs/shared-mockups/lab/ollama.patch
+    docs/shared-mockups/lab/sec-edgar.patch
     docs/roadmap.md
     docs/brick-and-the-mockup.md
     docs/typed-views.md

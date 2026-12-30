@@ -1,0 +1,184 @@
+--- a/sec-edgar/design/Generate.hs
++++ b/sec-edgar/design/Generate.hs
+@@ -6 +6 @@
+-import Data.List (nub, sort)
++import Data.List (sort)
+@@ -8 +8 @@
+-import System.Environment (getArgs)
++import Kit (generate, unique, keysOf)
+@@ -27,3 +26,0 @@
+-unique :: Eq a => [a] -> Bool
+-unique xs = length xs == length (nub xs)
+-
+@@ -32,2 +29,2 @@
+-  check (unique [keyName k | Bind k _ <- bs]) "Duplicate key in one mode"
+-  check (all valid [k | Bind k _ <- bs]) "Unsupported key"
++  check (unique (map keyName (keysOf bs))) "Duplicate key in one mode"
++  check (all valid (keysOf bs)) "Unsupported key"
+@@ -59,9 +56 @@
+-main = do
+-  args <- getArgs
+-  out <- case args of
+-    [dir] -> pure (dir ++ "/")
+-    _ -> die "Usage: Generate.hs OUTPUT_DIRECTORY"
+-  validate
+-  writeFile (out ++ "filings.tui.yaml") board
+-  writeFile (out ++ "filings.scxml") chart
+-  writeFile (out ++ "guide.md") manual
++main = generate "filings" validate board chart manual
+--- a/sec-edgar/design/Interaction.hs
++++ b/sec-edgar/design/Interaction.hs
+@@ -5 +5,2 @@
+-import Data.List (intercalate, nubBy)
++import Data.List (nubBy)
++import Kit (BindingOf(..), Kind(..), edge, assign, datum, scxml)
+@@ -66,5 +67,2 @@
+-chart = unlines $
+-  [ "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+-  , "<!-- Generated. Change design/Model.hs and regenerate. -->"
+-  , "<scxml xmlns=\"http://www.w3.org/2005/07/scxml\" version=\"1.0\" datamodel=\"ecmascript\" initial=\"browse\">"
+-  , "  <datamodel><data id=\"query\" expr=\"''\"/><data id=\"selected\" expr=\"'" ++ initial ++ "'\"/></datamodel>"
++chart = scxml "Generated. Change design/Model.hs and regenerate." "browse" "closed" $
++  [ "  <datamodel>" ++ datum "query" "''" ++ datum "selected" ("'" ++ initial ++ "'") ++ "</datamodel>"
+@@ -75 +73 @@
+-  , "    <onexit><assign location=\"query\" expr=\"''\"/></onexit>" ] ++
++  , "    <onexit>" ++ assign "query" "''" ++ "</onexit>" ] ++
+@@ -78 +76 @@
+-  , "  </state>", "  <final id=\"closed\"/>", "</scxml>" ]
++  , "  </state>" ]
+@@ -84 +82 @@
+-      , "      <onentry><assign location=\"selected\" expr=\"'" ++ name ++ "'\"/></onentry>" ] ++
++      , "      <onentry>" ++ assign "selected" ("'" ++ name ++ "'") ++ "</onentry>" ] ++
+@@ -97 +95 @@
+-        ["query.length &lt; " ++ show limit, "/^[A-Za-z0-9 /-]$/.test(_event.data)"]
++        ["query.length < " ++ show limit, "/^[A-Za-z0-9 /-]$/.test(_event.data)"]
+@@ -111 +109 @@
+-        transition target extra assign =
++        transition target extra update =
+@@ -113,9 +111,2 @@
+-          "<transition event=\"" ++ event ++ "\"" ++
+-          (case guards ++ extra of
+-             [] -> ""
+-             gs -> " cond=\"" ++ intercalate " &amp;&amp; " gs ++ "\"") ++
+-          (if target `elem` ["editing","noMatch"] then " type=\"internal\"" else "") ++
+-          " target=\"" ++ target ++ "\"" ++
+-          case assign of
+-            Nothing -> "/>"
+-            Just expr -> "><assign location=\"query\" expr=\"" ++ expr ++ "\"/></transition>"
++          edge event (guards ++ extra) kind target (assign "query" <$> update)
++          where kind = if target `elem` ["editing","noMatch"] then Internal else External
+--- a/sec-edgar/design/Model.hs
++++ b/sec-edgar/design/Model.hs
+@@ -3,0 +4 @@
++import Kit (BindingOf(..))
+@@ -64 +65 @@
+-data Binding mode = Bind Key (Command mode)
++type Binding = BindingOf Key Command
+--- a/sec-edgar/design/Studio.hs
++++ b/sec-edgar/design/Studio.hs
+@@ -4,0 +5 @@
++import Kit (BindingOf(..), quote, text, mark, canvas, vertical)
+@@ -21,4 +21,0 @@
+--- Quoted YAML scalars for the ASCII fixture. Markup comes only from this renderer.
+-quote :: String -> String
+-quote s = "'" ++ concatMap (\c -> if c == '\'' then "''" else [c]) s ++ "'"
+-
+@@ -26,4 +23 @@
+-paint role s = "[fg:" ++ ink role ++ "]" ++ s ++ "[/fg]"
+-
+-text :: String -> String
+-text s = "{text: " ++ quote s ++ "}"
++paint role = mark (ink role)
+@@ -91,4 +85,2 @@
+-board = unlines $
+-  [ "# Generated from design/Model.hs. Change the Haskell source and regenerate."
+-  , "title: EDGAR / generated sample", "theme: " ++ theme
+-  , "viewport: {cols: 80, rows: 16}", "board: {columns: 2, gap: 48}", "states:" ] ++
++board = canvas "Generated from design/Model.hs. Change the Haskell source and regenerate."
++               "EDGAR / generated sample" theme (80,16) 2 $
+@@ -100,2 +92,2 @@
+-  [ "  - name: wide", "    viewport: {cols: 132, rows: 15}", "    layout:", "      type: vertical"
+-  , "      children:", "        - *header", "        - type: horizontal", "          id: split"
++  vertical "wide" (Just (132,15))
++  [ "        - *header", "        - type: horizontal", "          id: split"
+@@ -143,2 +135,2 @@
+-      [ "  - name: " ++ name, "    layout:", "      type: vertical", "      children:"
+-      , "        - " ++ (if first then "&header {type: bar, height: 1, left: " ++
++      vertical name Nothing
++      [ "        - " ++ (if first then "&header {type: bar, height: 1, left: " ++
+--- a/sec-edgar/mockup/preview.mjs
++++ b/sec-edgar/mockup/preview.mjs
+@@ -2,3 +2,3 @@
+-import { createSession } from '@tinyactors/scxmljs';
+-import { compileScreen, parseSpecContent } from './.studio/dist/index.js';
+-
++import { compileScreen } from './.studio/dist/index.js';
++import { load, fits } from './engine.mjs';
++export { displayLines } from './engine.mjs';
+@@ -9,8 +9,7 @@
+-const board = parseSpecContent(readDesign('filings.tui.yaml'));
+-const views = new Map(board.states.map(view => [view.name, view]));
+-const fits = (size, cols, rows) => cols >= size.cols && rows >= size.rows;
+-
+-export async function start() {
+-  const session = await createSession(readDesign('filings.scxml'));
+-  session.start();
+-  return session;
++export const { board, views, start, press } = load(readDesign, 'filings',
++  key => key.length === 1 ? ['char', key] : [key]);
++export function decode(text, name, paste, session) {
++  const key = text?.length === 1 && text >= ' ' && text <= '~' ? text :
++    name === 'return' ? 'enter' : name;
++  if (paste && (key?.length !== 1 || !session.activeStateIds().includes('find'))) return;
++  return key;
+@@ -18,6 +17,7 @@
+-
+-// Each call processes one decoded event. Only the chart decides how to respond.
+-export async function press(session, key) {
+-  if (key.length === 1) session.send('char', key);
+-  else session.send(key);
+-  await session.settled();
++export function help() {
++  console.log('Usage: ./play [--generated] [--mono]    Use Haskell artifacts or suppress color');
++  if (generated) console.log(readDesign('guide.md').split('\n').slice(1).join('\n'));
++  else {
++    console.log('Offline EDGAR mockup    Up/Down select    Home/End jump    / find form');
++    console.log('Enter find first    Esc cancel or quit    q quit list    Ctrl+C exit');
++  }
+@@ -25 +24,0 @@
+-
+@@ -76,5 +75 @@
+-export function displayLines(screen, mono) {
+-  return mono ? screen.cells.map(row => row.map(cell => cell.char).join(''))
+-              : screen.ansi.split('\n');
+-}
+-
++export { small as minimum };
+--- a/sec-edgar/mockup/terminal.mjs
++++ b/sec-edgar/mockup/terminal.mjs
+@@ -3 +3 @@
+-import { start, press, project, fitsPreview, displayLines, generated, readDesign } from './preview.mjs';
++import { start, press, project, fitsPreview, displayLines, minimum, decode, help } from './preview.mjs';
+@@ -7,9 +7 @@
+-if (process.argv.includes('--help')) {
+-  console.log('Usage: ./play [--generated] [--mono]    Use Haskell artifacts or suppress color');
+-  if (generated) console.log(readDesign('guide.md').split('\n').slice(1).join('\n'));
+-  else {
+-    console.log('Offline EDGAR mockup    Up/Down select    Home/End jump    / find form');
+-    console.log('Enter find first    Esc cancel or quit    q quit list    Ctrl+C exit');
+-  }
+-  process.exit(0);
+-}
++if (process.argv.includes('--help')) { help(); process.exit(0); }
+@@ -51 +43 @@
+-      ['Resize to 40x10', 'Ctrl+C exits'].slice(0, rows).map(line => line.slice(0, columns));
++      ['Resize to ' + minimum.cols + 'x' + minimum.rows, 'Ctrl+C exits'].slice(0, rows).map(line => line.slice(0, columns));
+@@ -68,3 +59,0 @@
+-  const event = text?.length === 1 && text >= ' ' && text <= '~' ? text :
+-    key.name === 'return' ? 'enter' : key.name;
+-  if (!event || (paste && event.length !== 1)) return;
+@@ -72 +61,3 @@
+-    if (closed || (paste && !session.activeStateIds().includes('find'))) return;
++    if (closed) return;
++    const event = decode(text, key.name, paste, session);
++    if (!event) return;
