@@ -166,6 +166,14 @@ The six scenes each offer wide, scene-specific standard and compact views in tha
 
 Keep the projection local. The kit already supplies the binding pair, key spelling, `bindEvent`, scene/view/slot types and ordered JSON writer. A list helper would still need the demo to specify which bindings exist and what event and payload each one sends.
 
+### From filing commands to the chart and guide
+
+`Interaction.chart` compiles the mode-indexed commands in `browse` and `findForm`. Browse has a child state per filing. `rowBindings` removes moves beyond the list edges for both the chart and manifest. Entering a row assigns `selected`. Find’s parent handles text entry, erase and submit for both `editing` and `noMatch`. Internal transitions keep the draft while editing; leaving Find clears it. Esc targets shallow history to restore the previous filing.
+
+Submit shows why the compiler and manual belong together. `firstMatches` keeps the first row for each form code in display order. The chart emits a guarded transition for each candidate and puts the unguarded miss last. The guide uses the same candidates for its form, date and accession table. In the reviewed fixture, entering `10-k` selects `original`, and the guide identifies its accession as `0000000099-25-000017`. Changing display order can change both results. [Compiler](../design/Interaction.hs) · [Generated chart](generated/filings.scxml) · [Generated guide](generated/guide.md)
+
+The Browse and Find help tables pass ordered bindings, key labels and local command descriptions to `Guide.bindingHints` and `Guide.table`. The filing demo owns the distinction between short screen hints and full help, the input limit, lookup rules and filing caveats. The kit renders the XML and Markdown primitives. Shallow history, payload guards and first-match precedence have one consumer here.
+
 ## Ownership of setup and terminal playback
 
 Run `bash mockup/setup.sh` once. The demo installs its locked npm dependencies and delegates the pinned Studio build to the installed kit. Run `./play` to open the hand-authored filing control, or use `./play --generated` for the Haskell-generated filing bundle. Help works before setup, and playback works offline after setup.
