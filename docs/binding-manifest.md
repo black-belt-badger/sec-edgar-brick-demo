@@ -383,7 +383,7 @@ also ran this demo's generated terminal scenario in monochrome.
 
 With the earlier kit pin `17e8d90`, the installed demo exited normally with
 129 on physical disconnect, but Vty printed `setTerminalAttributes` to an
-independent stderr. Stack and npm now pin
+independent stderr. The native executable was verified with Stack and npm pinned to
 `af96140c418d65ef7f5721746e0ba38722c654a1`. The shared Linux runner checks for a hung-up
 input when Vty’s resume callback gets `EIO` reapplying terminal attributes.
 The kit tests that the same error still reports on a live PTY.
@@ -402,4 +402,31 @@ at three sizes, both in color and with `NO_COLOR=1`.
 
 The JavaScript player's separate input-only PTY check returned 1 once during
 verification. The complete generated-player suite passed on rerun, as did 50
-isolated repetitions of the input-only check. Its cause is unconfirmed.
+isolated repetitions of the input-only check. The next section records the shared fix.
+
+## Input-only disconnect of the generated player
+
+Stack and npm now pin `tui-mockup-kit` at
+`e8dac973343ac55e92c4040e063b471c739e42d3`. The JavaScript player briefly
+rechecks a Linux stdin `read EIO` when the descriptor still appears attached.
+The kernel can wake the reader before the tty check detects the hangup.
+[Shared fix, regression and 100 ms confirmation window](https://github.com/black-belt-badger/tui-mockup-kit/blob/e8dac973343ac55e92c4040e063b471c739e42d3/README.md#player-read-eio-on-input-only-disconnect)
+
+On Linux 6.12 with Node 24.22.3, a supervisor started `./play --generated`
+at 132×20 with separate input and output PTYs and independently captured stderr.
+It opened Find and waited for `Esc cancel`, verified that the player had no
+controlling tty, then closed only the input master. In 100 of 100 trials the
+parent saw `WIFEXITED` with `WEXITSTATUS == 129` (raw status 33024). Stderr
+was empty and the surviving display received all three reset sequences for
+the main screen, visible cursor and ordinary paste.
+
+Three further trials used the kit’s read-error fixture through the same
+launcher to deliver `EIO` just before the input master closed. All exited
+normally with 129 and empty stderr. Keeping the input attached in three
+control trials produced exit 1 and the original read-error diagnostic.
+
+`bash ci/verify.sh` regenerated the four artifacts byte-for-byte, ran the
+Haskell tests and built the source distribution. `npm --prefix mockup test`
+and `bash mockup/terminal-test.sh --generated` passed. The native comparison
+suite (`node mockup/brick-traces.mjs`) passed all six filing scenarios
+at three sizes in both color and `NO_COLOR=1` runs.
