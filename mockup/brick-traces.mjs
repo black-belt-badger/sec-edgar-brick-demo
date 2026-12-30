@@ -88,7 +88,8 @@ await runBrick(80, 16, async ({ waitFor, sendKey, paste, checkResizeRecovery, wa
   sendKey('enter');
   await waitFor(frame => assert.match(frame, /0000000099-25-000016/), 'resumed Find selects the 8-K');
   sendKey('/');
-  await waitFor(frame => assert.match(frame, /Esc cancel/), 'open Find again');
+  sendKey('q');
+  await waitFor(frame => assert.match(frame, /Form  q│/), 'q is draft text before interrupt');
   sendKey('ctrl+c');
   await waitForExit(130, 'Ctrl+C in Find');
   console.log('PASS bracketed paste, resize guard, draft preservation and Ctrl+C');

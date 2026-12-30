@@ -47,7 +47,22 @@ terminal_wait_for 'Try 10-K, 10-K/A or 8-K. The list stays in filing order.'
 send_keys 1 0 - k / a BSpace BSpace Enter
 terminal_wait_for 'annual-2025.htm'
 send_keys q
-terminal_wait_for 'status=0'
-cmp "$terminal_tty_dir/before" "$terminal_tty_dir/after"
+terminal_wait_for_exit 0
+
+start_player cancel 80 16 "$@"
+terminal_wait_for 'Esc quit'
+send_keys Down / q
+terminal_wait_for 'q│' 'Esc cancel'
+send_keys Escape
+terminal_wait_for 'annual-2025.htm' 'Esc quit'
+send_keys Escape
+terminal_wait_for_exit 0
+
+start_player field 80 16 "$@"
+terminal_wait_for 'Esc quit'
+send_keys / q
+terminal_wait_for 'q│' 'Esc cancel'
+send_keys C-c
+terminal_wait_for_exit 130
 terminal_check_small_interrupt 40 10 "$@"
 echo 'PASS terminal lookup, paste, resize, cancellation, exit and tty restoration'

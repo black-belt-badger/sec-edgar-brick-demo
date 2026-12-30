@@ -306,3 +306,18 @@ suppression, recovery at the exact minimum and interrupt handling.
 
 Reproduce with `bash mockup/terminal-test.sh --generated` and
 `node mockup/brick-traces.mjs` after setup and build.
+
+### Quitting Browse and Find
+
+In Browse both `q` and Escape reach the chart’s final `closed` state. In
+Brick, the typed `Quit` command sets the browser mode to `Closed`, and the
+adapter returns `Nothing` to the runner. Both processes exit with status 0.
+
+In Find, `q` edits the draft. Escape cancels Find and returns to the selected
+filing. Pressing Escape again in Browse quits. Physical Ctrl+C exits directly
+with status 130, even with text in the field or a resize warning on screen.
+The filing scenarios own these mode and selection checks. The kit verifies
+the exit status and the terminal that the calling shell receives.
+
+Run `bash mockup/terminal-test.sh --generated` and `node mockup/brick-traces.mjs`
+after setup and build. [Shared exit contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/d4a2288c28020c07b56f4d01985ff9046a3f3bba/README.md#normal-quit-and-ctrlc)
