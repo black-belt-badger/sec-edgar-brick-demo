@@ -74,6 +74,7 @@ executables:
     ghc-options: -Wall -Wcompat -threaded
     dependencies:
       - base >= 4.20 && < 4.21
+      - tui-mockup-kit-brick == 0.1.0.0
       - brick >= 2.9 && < 2.10
       - vty >= 6.4 && < 6.5
       - bytestring >= 0.12 && < 0.13

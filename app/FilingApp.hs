@@ -2,79 +2,49 @@ module FilingApp (runBrowser) where
 
 import Brick
 import Brick.Widgets.Border (borderWithLabel)
-import Control.Monad (unless, when)
-import Control.Monad.IO.Class (liftIO)
 import qualified Data.ByteString.Char8 as Bytes
 import Data.List (intercalate)
-import System.Environment (lookupEnv)
-import System.Exit (ExitCode(..), exitWith)
+import qualified TUI.Mockup.Brick as Terminal
 import qualified Graphics.Vty as V
 import Browser
 import Domain
 import Model
 import qualified Studio as S
 
-data Screen = Screen Browser (Int, Int)
 type View = Widget ()
 
 runBrowser :: IO ()
-runBrowser = do
-  mono <- maybe False (not . null) <$> lookupEnv "NO_COLOR"
-  Screen final _ <- defaultMain (app mono) (Screen initial (0, 0))
-  -- Normal Browse quit reaches Closed. Ctrl+C can interrupt either mode.
-  unless (mode final == Closed) (exitWith (ExitFailure 130))
-
-app :: Bool -> App Screen () ()
-app mono = App
-  { appDraw = \s -> [draw s]
-  , appChooseCursor = neverShowCursor
-  , appHandleEvent = handle
-  , appStartEvent = do
-      out <- V.outputIface <$> getVtyHandle
-      size <- liftIO $ V.displayBounds out
-      liftIO $ V.setMode out V.BracketedPaste True
-      put (Screen initial size)
-  , appAttrMap = const $ if mono then attrMap V.defAttr [] else
-      attrMap (V.withForeColor V.defAttr (rgb 192 202 245) `V.withBackColor` rgb 26 27 38)
-        [(attrName (ink SelectedLabel), fg (rgb 122 162 247)),
-         (attrName (ink Miss), fg (rgb 247 118 142)),
-         (attrName (ink Unavailable), fg (rgb 224 175 104))]
-  }
+runBrowser = Terminal.runTerminal terminal initial
   where
-    rgb :: Int -> Int -> Int -> V.Color
-    rgb = V.rgbColor
+    terminal = Terminal.Terminal
+      { Terminal.minimumSize = (40,10)
+      , Terminal.colors = Terminal.tokyoNight
+          [(attrName (ink SelectedLabel), fg (Terminal.rgb 122 162 247)),
+           (attrName (ink Miss), fg (Terminal.rgb 247 118 142)),
+           (attrName (ink Unavailable), fg (Terminal.rgb 224 175 104))]
+      , Terminal.drawScreen = draw
+      , Terminal.onInput = handle
+      }
 
-handle :: BrickEvent () () -> EventM () Screen ()
-handle event = do
-  Screen s size <- get
-  let update next = do
-        put (Screen next size)
-        when (mode next == Closed) halt
-  case event of
-    VtyEvent (V.EvResize w h) -> put (Screen s (w,h))
-    VtyEvent (V.EvKey (V.KChar 'c') [V.MCtrl]) -> halt
-    _ | tooSmall size -> pure ()
-    VtyEvent (V.EvPaste bytes) -> update (paste s (Bytes.unpack bytes))
-    VtyEvent (V.EvKey k []) -> maybe (pure ()) (update . press s) (physical k)
-    _ -> pure ()
+handle :: Terminal.Input -> Browser -> Maybe Browser
+handle (Terminal.Paste bytes) s = Just (paste s (Bytes.unpack bytes))
+handle (Terminal.KeyPress k) s =
+  let next = maybe s (press s) (physical k)
+  in if mode next == Closed then Nothing else Just next
 
 physical :: V.Key -> Maybe String
 physical (V.KChar c) = Just [c]
 physical k = lookup k [(V.KUp,"up"), (V.KDown,"down"), (V.KHome,"home"), (V.KEnd,"end"),
                        (V.KEnter,"enter"), (V.KBS,"backspace"), (V.KEsc,"escape")]
 
-tooSmall :: (Int, Int) -> Bool
-tooSmall (w,h) = w < 40 || h < 10
-
-draw :: Screen -> View
-draw (Screen s size@(w,h))
-  | tooSmall size = str "Resize to 40x10\nCtrl+C exits"
+draw :: (Int, Int) -> Browser -> View
+draw size s
   | wide = full (hBox [hLimit 68 (borderWithLabel (str (S.listTitle i)) rows), panel])
   | standard = full (vBox [rows, panel])
   | otherwise = vBox $ [str issuer, str ("OFFLINE SAMPLE   " ++ count)] ++ compact
   where
-    wide = w >= 132 && h >= 15
-    standard = w >= 80 && h >= 16
+    wide = Terminal.fits size (132,15)
+    standard = Terminal.fits size (80,16)
     i = selectedIndex s
     (name, row) = selectedRow s
     count = S.counter i

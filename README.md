@@ -30,6 +30,8 @@ conversion. The SCXML, YAML, bindings and guide remain independently playable.
 The [existing filing browser and plain summary](https://github.com/black-belt-badger/sec-edgar-demo)
 run separately.
 
+The shared Brick runner handles resize, monochrome mode, bracketed paste setup and exit. This demo sets its 40×10 minimum, maps physical keys to Browse and Find, and filters pasted form text by mode. The filing list, selection, comparison and Find field belong to this demo. [Adapter comparison](https://github.com/black-belt-badger/tui-mockup-kit/blob/7021dde5b549722432a84b0e24463a9b2a2a9ade/README.md#native-brick-adapters)
+
 ## Play the mockup
 
 The optional terminal prototype uses four synthetic filings. It runs
