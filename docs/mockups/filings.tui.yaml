@@ -1,4 +1,4 @@
-# Static views. State names refer to the examples in filings.scxml.
+# Studio shows eight snapshots. The player below also reuses their named pieces.
 title: "EDGAR   /   Example Co"
 theme: nord
 viewport: {cols: 80, rows: 16}
@@ -16,6 +16,7 @@ states:
           left: " [bold]EXAMPLE CO[/bold]    CIK 0000000042"
           right: "[bold]OFFLINE SAMPLE[/bold] "
         - type: pane
+          id: rows
           height: 8
           border: none
           padding: [1, 2]
@@ -32,6 +33,7 @@ states:
                   - "10-K      2024-11-15    2024-09-30    0000000099-24-000011"
         - type: pane
           flex: 1
+          id: detail
           title: " 1 of 4   /   Amendment "
           border: single
           padding: [0, 1]
@@ -40,6 +42,7 @@ states:
             - text: "Accession  0000000099-25-000018"
             - text: "Primary    amend-2025.htm"
         - &browseKeys
+          id: keys
           type: bar
           height: 1
           left: " [bold]Up/Down[/bold] select    Home/End jump    / find form"
@@ -52,6 +55,7 @@ states:
         - *header
         - &originalList
           type: pane
+          id: rows
           height: 8
           border: none
           padding: [1, 2]
@@ -61,6 +65,7 @@ states:
         - type: pane
           flex: 1
           border: single
+          id: detail
           title: " 2 of 4   /   Annual report "
           padding: [0, 1]
           content:
@@ -76,10 +81,12 @@ states:
       children:
         - *header
         - type: horizontal
+          id: split
           flex: 1
           children:
             - type: pane
               width: 68
+              id: results
               title: " Filings   /   2 of 4 "
               border: single
               padding: [1, 2]
@@ -88,6 +95,7 @@ states:
                 - list: {selected_index: 1, cursor: "> ", items: *rows}
             - type: pane
               flex: 1
+              id: comparison
               title: " Annual report   /   Period ended 2025-09-30 "
               border: single
               padding: [1, 2]
@@ -109,17 +117,19 @@ states:
       type: pane
       border: none
       padding: [0, 1]
-      content:
-        - text: "[bold]EXAMPLE CO[/bold]    CIK 0000000042"
-        - text: "OFFLINE SAMPLE     2 of 4"
+      content: &compactOriginal
+        - &company {keepOnFind: true, text: "[bold]EXAMPLE CO[/bold]    CIK 0000000042"}
+        - keepOnFind: true
+          text: "OFFLINE SAMPLE     2 of 4"
         - spacer: true
         - text: "> [bold]10-K[/bold]        Filed 2025-11-14"
         - text: "  Period end       2025-09-30"
-        - text: "  Accession 0000000099-25-000017"
+        - keepOnFind: true
+          text: "  Accession 0000000099-25-000017"
         - text: "  Primary   annual-2025.htm"
         - spacer: true
-        - text: "Up/Down select    / find form"
-        - text: "q or Esc quit"
+        - &compactKeys {text: "Up/Down select    / find form"}
+        - &compactQuit {text: "q or Esc quit"}
   - name: editing
     description: Slash from the original moves focus to the field.
     layout:
@@ -130,12 +140,14 @@ states:
         - type: pane
           flex: 1
           border: single
+          id: detail
           title: " Find first exact form "
           padding: [0, 1]
           content:
             - input: {label: Form, value: "", width: 24, focused: true}
             - text: "Try 10-K, 10-K/A or 8-K. The list stays in filing order."
         - &editKeys
+          id: keys
           type: bar
           height: 1
           left: " [bold]Enter[/bold] find first    Backspace erase"
@@ -150,6 +162,7 @@ states:
         - type: pane
           flex: 1
           border: single
+          id: detail
           title: " Find first exact form "
           padding: [0, 1]
           content:
@@ -163,6 +176,7 @@ states:
       children:
         - *header
         - type: pane
+          id: rows
           height: 8
           border: none
           padding: [1, 2]
@@ -172,6 +186,7 @@ states:
         - type: pane
           flex: 1
           border: single
+          id: detail
           title: " 3 of 4   /   Current report "
           padding: [0, 1]
           content:
@@ -186,6 +201,7 @@ states:
       children:
         - *header
         - type: pane
+          id: rows
           height: 8
           border: none
           padding: [1, 2]
@@ -195,6 +211,7 @@ states:
         - type: pane
           flex: 1
           border: single
+          id: detail
           title: " 4 of 4   /   Annual report "
           padding: [0, 1]
           content:
@@ -202,3 +219,68 @@ states:
             - text: "Accession  0000000099-24-000011"
             - text: "Primary    annual-2024.htm"
         - *browseKeys
+
+# Player-only compositions. Studio ignores this extra top-level mapping.
+# The wide layout reuses the list. Compact cards keep the full accession.
+player:
+  amendmentComparison:
+    title: " Amendment   /   Period ended 2025-09-30 "
+    content:
+      - text: "[bold]Selected   10-K/A[/bold]                     Filed 2025-12-03"
+      - text: "Accession  0000000099-25-000018"
+      - text: "Primary    amend-2025.htm"
+      - text: " "
+      - text: "[bold]Same period   10-K[/bold]                    Filed 2025-11-14"
+      - text: "Accession  0000000099-25-000017"
+      - text: "Primary    annual-2025.htm"
+      - text: " "
+      - text: "The sample does not say what changed."
+  compact:
+    original: *compactOriginal
+    amendment:
+      - *company
+      - keepOnFind: true
+        text: "OFFLINE SAMPLE     1 of 4"
+      - spacer: true
+      - text: "> [bold]10-K/A[/bold]      Filed 2025-12-03"
+      - text: "  Period end       2025-09-30"
+      - keepOnFind: true
+        text: "  Accession 0000000099-25-000018"
+      - text: "  Primary   amend-2025.htm"
+      - spacer: true
+      - *compactKeys
+      - *compactQuit
+    current:
+      - *company
+      - keepOnFind: true
+        text: "OFFLINE SAMPLE     3 of 4"
+      - spacer: true
+      - text: "> [bold]8-K[/bold]         Filed 2025-11-06"
+      - text: "  Event date       2025-11-05"
+      - keepOnFind: true
+        text: "  Accession 0000000099-25-000016"
+      - text: "  Primary   unavailable in sample"
+      - spacer: true
+      - *compactKeys
+      - *compactQuit
+    prior:
+      - *company
+      - keepOnFind: true
+        text: "OFFLINE SAMPLE     4 of 4"
+      - spacer: true
+      - text: "> [bold]10-K[/bold]        Filed 2024-11-15"
+      - text: "  Period end       2024-09-30"
+      - keepOnFind: true
+        text: "  Accession 0000000099-24-000011"
+      - text: "  Primary   annual-2024.htm"
+      - spacer: true
+      - *compactKeys
+      - *compactQuit
+  compactFind:
+    - text: "[bold]Find first exact form[/bold]"
+    - input: {label: Form, width: 24, focused: true}
+    - id: hint
+      text: "Try 10-K, 10-K/A or 8-K."
+    - text: "Enter find first   Backspace erase"
+    - text: "Esc cancel"
+  miss: "No exact match in this sample."

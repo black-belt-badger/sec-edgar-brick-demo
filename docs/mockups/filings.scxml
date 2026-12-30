@@ -4,6 +4,7 @@
        name="FilingLookup" datamodel="ecmascript" initial="browse">
   <datamodel>
     <data id="query" expr="''"/>
+    <data id="selected" expr="'amendment'"/>
   </datamodel>
   <state id="browse" initial="amendment">
     <history id="returnRow" type="shallow">
@@ -15,24 +16,29 @@
     <transition event="char" cond="_event.data === 'q'" target="closed"/>
     <transition event="char" cond="_event.data === '/'" target="find"/>
     <state id="amendment">
+      <onentry><assign location="selected" expr="'amendment'"/></onentry>
       <transition event="down" target="original"/>
     </state>
     <state id="original">
+      <onentry><assign location="selected" expr="'original'"/></onentry>
       <transition event="up" target="amendment"/>
       <transition event="down" target="current"/>
     </state>
     <state id="current">
+      <onentry><assign location="selected" expr="'current'"/></onentry>
       <transition event="up" target="original"/>
       <transition event="down" target="prior"/>
     </state>
     <state id="prior">
+      <onentry><assign location="selected" expr="'prior'"/></onentry>
       <transition event="up" target="current"/>
     </state>
   </state>
   <!-- A speculative jump to the first exact form, not a persistent filter. -->
   <state id="find" initial="editing">
     <onexit><assign location="query" expr="''"/></onexit>
-    <transition type="internal" event="char" target="editing">
+    <transition type="internal" event="char" target="editing"
+                cond="query.length &lt; 20 &amp;&amp; /^[A-Za-z0-9 /-]$/.test(_event.data)">
       <assign location="query" expr="query + _event.data"/>
     </transition>
     <transition type="internal" event="backspace" target="editing">

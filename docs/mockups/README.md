@@ -2,6 +2,10 @@
 
 **Design experiment · 30 December 2026** · [Research and alternatives](../mockup-languages.md) · [Synthetic case and answer key](../filing-field-test.md)
 
+**[Play this lookup in your terminal](../../README.md#play-the-mockup).**
+The [follow-up experiment](../brick-and-the-mockup.md) connects these
+screens and the chart, including the resize and keyboard tests.
+
 Try to answer two questions. Which annual report was originally filed for
 September 2025? If I press `q` now, will it type or quit?
 
@@ -37,7 +41,7 @@ of the same selection, with styling removed.
 ```
 
 All three are explicit examples in [filings.tui.yaml](filings.tui.yaml).
-The 132×15, 80×16 and 40×10 dimensions are test points. A responsive layout still needs breakpoints.
+The player now uses the 132×15, 80×16 and 40×10 test points as minimum sizes.
 The short height makes the comparison easy to review. A tall terminal could
 show more records in the same order. Resist filling it with unrelated panels.
 
@@ -271,8 +275,8 @@ Eight named views compiled and passed the cell checks. Six independent
 traces passed all 54 steps. Salt rendered the failed lookup. Mono Designer
 projected the form and reported no lint issues after the focus correction.
 
-These checks are separate. They do not prove that the correct view appears
-after a real keypress. The query accepts the small ASCII examples above.
-Long input, composed characters, paste, key repeat, changing data, speech
-output and live resize remain outside the experiment. No analyst sessions,
-Brick implementation or SEC calls were involved.
+These original checks tested the specifications separately. The
+[player tests](../brick-and-the-mockup.md#evidence-and-remaining-work)
+add live keyboard input, bracketed paste, bounded queries and resize.
+Composed characters, changing data and speech output remain open. No
+analyst sessions, Brick implementation or SEC calls were involved.

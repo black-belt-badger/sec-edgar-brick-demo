@@ -20,6 +20,8 @@ tested-with:
     GHC == 9.10.3
 extra-source-files:
     README.md
+    docs/brick-and-the-mockup.md
+    docs/typed-views.md
     docs/filing-ergonomics.md
     docs/filing-field-test.md
     docs/mockup-languages.md
@@ -32,6 +34,14 @@ extra-source-files:
     docs/mockups/salt.png
     docs/mockups/traces.json
     docs/mockups/wide.png
+    play
+    mockup/package.json
+    mockup/package-lock.json
+    mockup/setup.sh
+    mockup/preview.mjs
+    mockup/terminal.mjs
+    mockup/test.mjs
+    mockup/terminal-test.sh
     package.yaml
     stack.yaml
     stack.yaml.lock

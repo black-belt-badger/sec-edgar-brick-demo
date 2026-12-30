@@ -2,6 +2,10 @@
 
 **Research note · 30 December 2026 · [Issue #4](https://github.com/black-belt-badger/sec-edgar-brick-demo/issues/4)**
 
+**Follow-up.** [Play the two specifications together](../README.md#play-the-mockup)
+or see [how they map to Brick](brick-and-the-mockup.md). The comparisons
+below describe the original separate trials.
+
 **Start with [the working examples](mockups/README.md).** They describe
 one filing lookup in four existing notations. You can inspect the pictures,
 change the source, render the same selection at three widths and replay

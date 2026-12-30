@@ -1,0 +1,8 @@
+{
+  "name": "edgar-design-preview",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "scripts": { "test": "node --test test.mjs" },
+  "dependencies": { "@tinyactors/scxmljs": "0.6.0" }
+}

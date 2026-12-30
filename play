@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+if [[ ! -f mockup/.studio/dist/index.js || ! -d mockup/node_modules/@tinyactors/scxmljs ]]; then
+  echo 'Run bash mockup/setup.sh from the repository root once, then ./play.' >&2
+  exit 1
+fi
+exec node mockup/terminal.mjs "$@"
