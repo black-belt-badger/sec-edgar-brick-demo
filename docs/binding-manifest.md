@@ -611,7 +611,7 @@ the generated reference. All 36 comparisons passed.
 
 ## One-shot SIGHUP on disconnect
 
-Stack and npm pin `tui-mockup-kit` at `7e747c9a40747e1bc1033530d033c5aec3db9cb0`.
+The one-shot handler tests used `tui-mockup-kit` at `7e747c9a40747e1bc1033530d033c5aec3db9cb0`.
 On Linux 6.12.122, the supervisor drove `sec-edgar-brick-demo --browse` to
 Find (`Esc cancel`) on separate 132×20 input and output PTYs. A temporary threaded
 test build called `observeCustomCaller CatchOnce Demo.main` in-process so the
@@ -641,3 +641,38 @@ guide byte-for-byte, passed the Haskell tests and built the source distribution.
 The six filing scenarios passed at 40×10, 80×16 and 132×15 in color and with
 `NO_COLOR=1` (36 comparisons against the generated reference using
 `node mockup/brick-traces.mjs`).
+
+## CatchInfo on terminal disconnect
+
+Stack and npm pin `tui-mockup-kit` at `21e8613586d23241ab49d9b5c98f353d72849f0e`.
+On Linux 6.12.122 the supervisor drove `sec-edgar-brick-demo --browse` to Find (`Esc cancel`) on separate 132×20 PTYs.
+A temporary threaded test build installed the kit's `CatchInfo` handler around
+the demo's `Main.main` before Brick took over. The parent waited for each
+callback to finish before sending another SIGHUP, so ordinary signals could
+not coalesce in the comparison.
+[Kit probe and callback](https://github.com/black-belt-badger/tui-mockup-kit/blob/21e8613586d23241ab49d9b5c98f353d72849f0e/brick/test/PasteProbe.hs) · [PTY assertions](https://github.com/black-belt-badger/tui-mockup-kit/blob/21e8613586d23241ab49d9b5c98f353d72849f0e/test/terminal-loss.rb)
+
+| First master closed | Deliveries to the restored caller | Normal exit 129 |
+|---|---|---:|
+| Controlling PTY | Brick consumed the kernel HUP. The caller received two supervisor-sent HUPs during cleanup. | 80/80 |
+| Other PTY | The same callback received the kernel HUP when the controlling PTY closed, then a supervisor-sent HUP. | 80/80 |
+
+Every callback reported `siginfoSignal=1`, `siginfoError=0` and
+`siginfoSpecific=NoSignalSpecificInfo` with GHC 9.10.3 and `unix-2.8.7.0`.
+Four additional `strace -f` runs covered both close orders with either PTY
+controlling. They showed `SI_KERNEL` for the terminal hangup and `SI_USER`
+with the supervisor's PID for each explicit send. This version of Haskell's
+`SignalInfo` omits the native `si_code` field.
+
+Each row covers both controlling endpoints and both starting HUP masks,
+repeated 20 times. The parent checked the restored mask and disposition and
+saw a normal exit of 129 in all 160 trials within the eight-second wait
+deadline. The stock executable also exited normally with 129 in all 80
+back-to-back disconnects under its ordinary signal policy.
+
+`bash ci/verify.sh` regenerated the layout, SCXML, binding manifest and user
+guide byte-for-byte, passed the Haskell tests and built the source distribution.
+`npm --prefix mockup test` and `bash mockup/terminal-test.sh --generated` passed.
+All six filing scenarios passed at 40×10, 80×16 and 132×15
+in color and with `NO_COLOR=1` (36 comparisons against the generated reference
+using `node mockup/brick-traces.mjs`).
