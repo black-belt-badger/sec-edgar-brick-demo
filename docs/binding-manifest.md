@@ -289,3 +289,20 @@ They check the resulting draft and the filing that remains selected. Run
 `bash mockup/terminal-test.sh --generated` and `node mockup/brick-traces.mjs`.
 The shared tests cover marker handling, dispatch and native byte delivery.
 [Kit paste contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/e981da42e769e226e9c8b5475718761ef61f322b/README.md#bracketed-paste-from-the-terminal-to-the-app)
+
+### Resizing with a Find draft
+
+At 40×10, select the second filing and enter `8-k` in Find. Both the generated
+player and Brick show a resize hint at 39×10 or 40×9. Enter, Backspace and a
+pasted `10-K` at either size leave the draft alone. At 40×10 the field still
+reads `8-k` and the selected accession still ends in `000017`. The next Enter
+submits that draft and selects the 8-K ending in `000016`.
+
+The [generated-player scenario](../mockup/terminal-test.sh) and the
+[native scenario](../mockup/brick-traces.mjs) own these filing assertions.
+The shared tests own the two independent thresholds, the warning, input
+suppression, recovery at the exact minimum and interrupt handling.
+[Kit resize contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/f1ed3f9e1baa3d1e4ce82a14c38f0e0450dbe249/README.md#resizing-below-the-minimum)
+
+Reproduce with `bash mockup/terminal-test.sh --generated` and
+`node mockup/brick-traces.mjs` after setup and build.

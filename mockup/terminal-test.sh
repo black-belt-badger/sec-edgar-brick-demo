@@ -29,7 +29,9 @@ terminal_wait_for 'Primary   annual-2025.htm'
 send_keys /
 terminal_wait_for 'Esc cancel'
 paste_text '8-k'
-terminal_wait_for '8-k│'
+terminal_wait_for '8-k│' '0000000099-25-000017'
+terminal_resize_roundtrip 40 10 '10-K' Enter BSpace
+terminal_wait_for '8-k│' '0000000099-25-000017' 'Esc cancel'
 send_keys Enter
 terminal_wait_for 'Event date'
 resize_preview 30 8
@@ -47,4 +49,5 @@ terminal_wait_for 'annual-2025.htm'
 send_keys q
 terminal_wait_for 'status=0'
 cmp "$terminal_tty_dir/before" "$terminal_tty_dir/after"
+terminal_check_small_interrupt 40 10 "$@"
 echo 'PASS terminal lookup, paste, resize, cancellation, exit and tty restoration'

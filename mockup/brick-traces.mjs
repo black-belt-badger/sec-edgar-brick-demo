@@ -57,7 +57,7 @@ for (const [width, height] of [[40, 10], [80, 16], [132, 15]]) {
   }
 }
 
-await runBrick(80, 16, async ({ waitFor, sendKey, paste, resize, waitForExit }) => {
+await runBrick(80, 16, async ({ waitFor, sendKey, paste, checkResizeRecovery, waitForExit }) => {
   await waitFor(frame => assert.match(frame, /Esc quit/), 'startup');
   paste('q/');                         // Browse ignores bracketed paste
   sendKey('tab');                      // Tab is unbound in Browse and Find
@@ -77,14 +77,18 @@ await runBrick(80, 16, async ({ waitFor, sendKey, paste, resize, waitForExit }) 
   sendKey('/');
   paste('8-!k');                       // Find accepts only form characters
   await waitFor(frame => assert.match(frame, /Form  8-k│/), 'filtered paste in Find');
-  resize(30, 8);
-  await waitFor(frame => assert.match(frame, /Resize to 40x10/), 'resize guard');
+  await checkResizeRecovery({
+    keys: ['enter', 'backspace'], pasted: '10-K',
+    checkRestored: () => waitFor(frame => {
+      assert.match(frame, /0000000099-25-000017/);
+      assert.match(frame, /Form  8-k│/);
+      assert.match(frame, /Esc cancel/);
+    }, 'compact Find restores the selected filing and draft'),
+  });
   sendKey('enter');
-  resize(40, 10);
-  await waitFor(frame => {
-    assert.match(frame, /0000000099-25-000017/);
-    assert.match(frame, /Form  8-k│/);
-  }, 'resize preserves the selected filing and draft');
+  await waitFor(frame => assert.match(frame, /0000000099-25-000016/), 'resumed Find selects the 8-K');
+  sendKey('/');
+  await waitFor(frame => assert.match(frame, /Esc cancel/), 'open Find again');
   sendKey('ctrl+c');
   await waitForExit(130, 'Ctrl+C in Find');
   console.log('PASS bracketed paste, resize guard, draft preservation and Ctrl+C');
