@@ -4,5 +4,5 @@ require-stack-version: "== 3.11.1"
 packages: [.]
 extra-deps:
   - git: https://github.com/black-belt-badger/tui-mockup-kit.git
-    commit: e8dac973343ac55e92c4040e063b471c739e42d3
+    commit: f8190e34b64edb1acbe6e7e59c22268653787937
     subdirs: [., brick]

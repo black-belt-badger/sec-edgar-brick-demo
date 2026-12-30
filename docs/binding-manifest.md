@@ -406,7 +406,7 @@ isolated repetitions of the input-only check. The next section records the share
 
 ## Input-only disconnect of the generated player
 
-Stack and npm now pin `tui-mockup-kit` at
+The input-only check used `tui-mockup-kit` at
 `e8dac973343ac55e92c4040e063b471c739e42d3`. The JavaScript player briefly
 rechecks a Linux stdin `read EIO` when the descriptor still appears attached.
 The kernel can wake the reader before the tty check detects the hangup.
@@ -430,3 +430,30 @@ Haskell tests and built the source distribution. `npm --prefix mockup test`
 and `bash mockup/terminal-test.sh --generated` passed. The native comparison
 suite (`node mockup/brick-traces.mjs`) passed all six filing scenarios
 at three sizes in both color and `NO_COLOR=1` runs.
+
+## Output-only disconnect in both runners
+
+Stack and npm pin `tui-mockup-kit` at `f8190e34b64edb1acbe6e7e59c22268653787937`.
+The Linux supervisor launched `./play --generated` and the installed
+`sec-edgar-brick-demo --browse` at 132×20 with separate input and
+output PTYs. It disabled echo on stdin, saved `stty -g`, checked that
+takeover changed those settings, and opened Find and waited for `Esc cancel`.
+
+| Output master closed | Generated player | Brick executable |
+|---|---:|---:|
+| Idle, with no controlling tty | 25/25 | 25/25 |
+| Idle, with stdout as the foreground controlling tty | 25/25 | 25/25 |
+| During a redraw, with no controlling tty | 25/25 | 25/25 |
+
+Each pass required a normal exit of 129 (`waitpid` raw status 33024), empty
+stderr and an exact match to the original stdin settings after exit. The
+supervisor kept the input master open throughout. In the redraw trials only,
+a temporary write wrapper paused the next display write after
+the supervisor typed `8` in Find. The supervisor closed the output master and released the
+writer to make its real system call. The idle trials used the ordinary launchers.
+[Shared output-loss regression](https://github.com/black-belt-badger/tui-mockup-kit/blob/f8190e34b64edb1acbe6e7e59c22268653787937/README.md#output-only-disconnect-after-takeover)
+
+`bash ci/verify.sh` regenerated the four artifacts byte-for-byte, ran the Haskell
+tests and built the source distribution. `npm --prefix mockup test` and
+`bash mockup/terminal-test.sh --generated` passed. `node mockup/brick-traces.mjs`
+passed all six filing scenarios at three sizes in color and with `NO_COLOR=1`.
