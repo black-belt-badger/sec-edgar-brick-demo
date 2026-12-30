@@ -1,7 +1,8 @@
 {-# LANGUAGE GADTs #-}
 module Interaction (chart, manual, keyName, eventName, hint, rowBindings) where
 
-import Data.Char (toLower)
+import TUI.Mockup.Binding (keyLabel, physicalName)
+import qualified TUI.Mockup.Guide as Guide
 import Data.List (nubBy)
 import Data.Function (on)
 import qualified TUI.Mockup.SCXML as XML
@@ -9,13 +10,10 @@ import Domain
 import Model
 
 keyName :: Key -> String
-keyName (Named k) = k
-keyName (Literal c) = [c]
-keyName FormText = "Text"
+keyName = keyLabel
 
 eventName :: Key -> String
-eventName (Named "Esc") = "escape"
-eventName (Named k) = map toLower k
+eventName k@(Named _) = physicalName k
 eventName _ = "char"
 
 -- An edge key has no transition beyond the list. Omit it from dispatch too.
@@ -64,16 +62,16 @@ manual = unlines $
   , "## Browse", "" ] ++ table browse ++ ["", "## Find", ""] ++ table findForm ++
   [ "", "In Find, printable shortcuts like `q` are text. A blank query has no match."
   , "Use the accession to check which filing you reached.", ""
-  , "| Form | First filing date | Accession |", "| --- | --- | --- |" ] ++
-  [ "| `" ++ code ++ "` | " ++ filed row ++ " | `" ++ ref ++ "` |"
+  ] ++ Guide.table ["Form", "First filing date", "Accession"]
+  [ [Guide.codeSpan code, filed row, Guide.codeSpan ref]
   | (code,name) <- firstMatches, Just row <- [lookup name sample],
     let Accession ref = accession row ] ++
   [ "", "“Unavailable” means this sample supplies no filename. A shared period alone"
   , "does not establish what an amendment changed." ]
   where
     table :: [Binding m] -> [String]
-    table bindings = ["| Key | Effect |","| --- | --- |"] ++
-      [ "| `" ++ keyName k ++ "` | " ++ help cmd ++ " |" | Bind k cmd <- bindings ]
+    table bindings = Guide.table ["Key", "Effect"]
+      [[key, effect] | (key, effect) <- Guide.bindingHints keyName help bindings]
 
 -- Compiler for the trusted, closed fixture vocabulary. Only known names,
 -- validated literals, form codes and integers enter the chart expressions.

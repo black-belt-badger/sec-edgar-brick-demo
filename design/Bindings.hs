@@ -1,16 +1,14 @@
 module Bindings (bindingsJSON) where
 
 import Interaction (eventName, rowBindings)
+import TUI.Mockup.Binding (bindEvent)
 import TUI.Mockup.Manifest
 import Model
 import Studio (listTitle)
 
 keys :: [Binding mode] -> [KeySpec]
-keys bs = [KeySpec (physical k) (eventName k) (payload k) | Bind k _ <- bs]
+keys bs = [bindEvent k (eventName k) (payload k) | Bind k _ <- bs]
   where
-    physical (Literal c) = [c]
-    physical FormText = "text"
-    physical k = eventName k
     payload (Named _) = False
     payload _ = True
 

@@ -149,3 +149,9 @@ four inspectable files. Keep the vocabulary small. Try a third task before
 publishing a library or adding a general expression language. This remains
 an offline pre-Brick experiment with fixed examples, a Node runtime and
 no persistence or service calls.
+
+## Ownership of the manifest and guide
+
+The filing model owns Browse and Find commands, row-boundary restrictions, literal shortcuts and the text fallback. Its generator decides when a key carries a character, when paste is allowed and how the selected filing supplies the compact, standard and wide views. In the guide it keeps separate Browse and Find tables and derives the first-match accession examples from the same fixture as the chart. The form-matching explanation and the meaning of an unavailable document are filing-specific.
+
+The kit supplies the typed binding pair, physical key spelling, manifest JSON serializer, and Markdown code-span and table rendering. The generator produces each artifact directly from the Haskell design. [Comparison and shared API](https://github.com/black-belt-badger/tui-mockup-kit/blob/554c0eacfb41bcc8f5cadf63bf68789414eb31b8/README.md#generating-binding-manifests-and-user-guides)

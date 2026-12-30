@@ -77,4 +77,4 @@ executables:
     ghc-options: -Wall -Wcompat
     dependencies:
       - base >= 4.20 && < 4.21
-      - tui-mockup-kit == 0.1.1.0
+      - tui-mockup-kit == 0.1.2.0

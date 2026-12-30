@@ -104,5 +104,5 @@ executable sec-edgar-brick-demo-generate
   ghc-options: -Wall -Wcompat
   build-depends:
       base ==4.20.*
-    , tui-mockup-kit ==0.1.1.0
+    , tui-mockup-kit ==0.1.2.0
   default-language: Haskell2010

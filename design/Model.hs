@@ -1,5 +1,7 @@
 {-# LANGUAGE DataKinds, GADTs, TypeApplications #-}
-module Model where
+module Model (module Model, BindingOf(..), PhysicalKey(..)) where
+
+import TUI.Mockup.Binding (BindingOf(..), PhysicalKey(..))
 
 import Data.Proxy (Proxy(..))
 import GHC.Records (HasField)
@@ -60,8 +62,8 @@ data Command mode where
   TypeForm :: Int -> Command Find
   Submit, Erase, Cancel :: Command Find
 
-data Key = Literal Char | Named String | FormText
-data Binding mode = Bind Key (Command mode)
+type Key = PhysicalKey
+type Binding mode = BindingOf Key (Command mode)
 
 browse :: [Binding Browse]
 browse = [Bind (Named "Up") Previous, Bind (Named "Down") Next,
