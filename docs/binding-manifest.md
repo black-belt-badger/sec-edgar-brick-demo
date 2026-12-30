@@ -113,7 +113,7 @@ From SEC run `bash mockup/check-shared.sh ../ollama-brick-demo`. From Ollama
 run `bash mockup/check-shared.sh ../sec-edgar-brick-demo`. The
 [cross-check](../mockup/check-shared.sh) stages the other demo's four files and runs its terminal acceptance test using this installation of the pinned shared player.
 
-[Contract tests](https://github.com/black-belt-badger/tui-mockup-kit/blob/1c19135e98397b96183c9980aaa2c3d830add3e8/test/contract.mjs) change a physical key in JSON
+[Contract tests](https://github.com/black-belt-badger/tui-mockup-kit/blob/0deeeaf97ef59f77166b5af741c8118294be55ed/test/contract.mjs) change a physical key in JSON
 alone and reject broken bundles. The separate Haskell mutation tests
 change `/` to `?` or `x` to `z` and play the regenerated files, including
 the old key as a negative check. The independent [scenario tests](../mockup/test.mjs)
@@ -165,3 +165,7 @@ The kit maintains the flags, help selection and player launch in `cli/play`. Thi
 The local `mockup/check-shared.sh` calls the kit's cross-demo harness with this installation and the peer checkout. The kit stages the peer's four files and runs the peer's terminal scenario. This demo owns its dependency pins, default bundle, guides, fixtures and Find, filing selection and cancellation assertions in `mockup/terminal-test.sh`. [Kit launcher contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/f8c5a5f71c65f8cdf321ab867b47a29734cd0e25/README.md#installing-and-launching-a-demo)
 
 The terminal test sources `test/tmux.sh` from the installed kit. The kit starts a private tmux server, drives keys and bracketed paste, resizes the window, captures cells and records tty settings around each player run. This demo chooses the filing rows, Find input and expected results, compact window sizes and cancellation path. It checks monochrome cells, normal exit and tty restoration.
+
+## JavaScript player tests
+
+The kit checks viewport selection across authored boundaries, projection without session changes, unmapped input and independent sessions. Its test helpers load the board named by the manifest, check exact viewport and monochrome cells, and compare projections with independently compiled Studio snapshots. The filing tests select the eight reviewed snapshots and check filing order, accession numbers, filenames, lookup input, cancellation, colors and contrast. The same traces run against the original and generated boards. Run both layers with `npm --prefix mockup test` after setup.
