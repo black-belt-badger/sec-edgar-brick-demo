@@ -1,0 +1,33 @@
+{
+  "cancel back to the original, then quit": [
+    ["down", "original"], ["/", "editing"], ["q", "editing", "q"],
+    ["enter", "noMatch", "q"], ["escape", "original"], ["q", "closed"]
+  ],
+  "correct a miss and inspect an event filing": [
+    ["down", "original"], ["/", "editing"], ["q", "editing", "q"],
+    ["enter", "noMatch", "q"], ["backspace", "editing"],
+    ["8", "editing", "8"], ["-", "editing", "8-"], ["k", "editing", "8-k"],
+    ["enter", "current"], ["escape", "closed"]
+  ],
+  "choose the first original, not the amendment or the prior year": [
+    ["end", "prior"], ["/", "editing"], ["1", "editing", "1"],
+    ["0", "editing", "10"], ["-", "editing", "10-"], ["k", "editing", "10-k"],
+    ["enter", "original"]
+  ],
+  "slash inside the query is a character": [
+    ["down", "original"], ["/", "editing"], ["1", "editing", "1"],
+    ["0", "editing", "10"], ["-", "editing", "10-"], ["K", "editing", "10-K"],
+    ["/", "editing", "10-K/"], ["A", "editing", "10-K/A"], ["enter", "amendment"]
+  ],
+  "hold the edges and return to the last row": [
+    ["up", "amendment"], ["end", "prior"], ["down", "prior"],
+    ["/", "editing"], ["enter", "noMatch"], ["escape", "prior"],
+    ["up", "current"], ["up", "original"], ["up", "amendment"],
+    ["down", "original"], ["down", "current"], ["down", "prior"], ["home", "amendment"]
+  ],
+  "navigation cannot leak through the field": [
+    ["down", "original"], ["down", "current"], ["/", "editing"],
+    ["backspace", "editing"], ["home", "editing"], ["down", "editing"],
+    ["escape", "current"], ["/", "editing"], ["escape", "current"]
+  ]
+}

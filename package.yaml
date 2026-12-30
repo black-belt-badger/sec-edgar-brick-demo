@@ -10,14 +10,90 @@ category: Education
 tested-with: GHC == 9.10.3
 extra-source-files:
   - README.md
+  - docs/shared-mockups/README.md
+  - docs/shared-mockups/lab/Kit.hs
+  - docs/shared-mockups/lab/engine.mjs
+  - docs/shared-mockups/lab/controls.mjs
+  - docs/shared-mockups/lab/rehearse.sh
+  - docs/shared-mockups/lab/ollama.patch
+  - docs/shared-mockups/lab/sec-edgar.patch
+  - docs/roadmap.md
+  - docs/brick-and-the-mockup.md
+  - docs/typed-views.md
+  - docs/haskell-ui-model.md
+  - docs/color-in-the-terminal.md
+  - docs/generated/filings.scxml
+  - docs/generated/filings.tui.yaml
+  - docs/generated/guide.md
+  - docs/generated/bindings.json
+  - docs/binding-manifest.md
+  - docs/build-verification-handoff.md
+  - docs/generated/no-match.png
+  - design/Domain.hs
+  - design/Generate.hs
+  - design/Bindings.hs
+  - design/Interaction.hs
+  - design/Model.hs
+  - design/Studio.hs
+  - design/check.sh
+  - docs/filing-ergonomics.md
+  - docs/filing-field-test.md
+  - docs/filing-library.md
+  - docs/filing-library-check.mjs
+  - docs/issuer-downloads.md
+  - docs/mockup-languages.md
+  - docs/mockups/README.md
+  - docs/mockups/filings.salt
+  - docs/mockups/filings.scxml
+  - docs/mockups/bindings.json
+  - docs/mockups/guide.md
+  - docs/mockups/filings.tui.yaml
+  - docs/mockups/mono/find.yaml
+  - docs/mockups/no-match.png
+  - docs/mockups/salt.png
+  - docs/mockups/traces.json
+  - docs/mockups/wide.png
+  - play
+  - mockup/package.json
+  - mockup/package-lock.json
+  - mockup/setup.sh
+  - mockup/test.mjs
+  - mockup/brick-traces.mjs
+  - mockup/check-shared.sh
+  - mockup/terminal-test.sh
+  - Makefile
   - package.yaml
   - stack.yaml
   - stack.yaml.lock
   - ci/verify.sh
 executables:
   sec-edgar-brick-demo:
-    source-dirs: app
+    source-dirs: [app, design]
+    other-modules: [Browser, FilingApp, Model, Domain, Interaction, Studio]
     main: Main.hs
+    ghc-options: -Wall -Wcompat -threaded
+    dependencies:
+      - base >= 4.20 && < 4.21
+      - tui-mockup-kit-brick == 0.1.1.0
+      - brick >= 2.9 && < 2.10
+      - bytestring >= 0.12 && < 0.13
+      - tui-mockup-kit == 0.1.3.0
+  sec-edgar-brick-demo-generate:
+    source-dirs: design
+    main: Generate.hs
     ghc-options: -Wall -Wcompat
     dependencies:
       - base >= 4.20 && < 4.21
+      - tui-mockup-kit == 0.1.3.0
+
+tests:
+  filing-traces:
+    source-dirs: [test, app, design]
+    main: Traces.hs
+    other-modules: [Browser, Model, Domain, Interaction]
+    ghc-options: -Wall -Wcompat
+    dependencies:
+      - base >= 4.20 && < 4.21
+      - aeson >= 2.2 && < 2.3
+      - containers >= 0.7 && < 0.8
+      - tui-mockup-kit == 0.1.3.0

@@ -3,7 +3,33 @@
 # For more information, please see the documentation at:
 #   https://docs.haskellstack.org/en/stable/topics/lock_files
 
-packages: []
+packages:
+- completed:
+    commit: 81463a64288412545d6070285c04537e13c10de5
+    git: https://github.com/black-belt-badger/tui-mockup-kit.git
+    name: tui-mockup-kit
+    pantry-tree:
+      sha256: d416429d16bd05fbd879cb6cab6a976121c67754d23f57c9cbc267119ccd8302
+      size: 2757
+    subdir: .
+    version: 0.1.3.0
+  original:
+    commit: 81463a64288412545d6070285c04537e13c10de5
+    git: https://github.com/black-belt-badger/tui-mockup-kit.git
+    subdir: .
+- completed:
+    commit: 81463a64288412545d6070285c04537e13c10de5
+    git: https://github.com/black-belt-badger/tui-mockup-kit.git
+    name: tui-mockup-kit-brick
+    pantry-tree:
+      sha256: 787f166845948d60b06c6762f55eb3507f7b5cfe6ec45893534039ee8c7344a7
+      size: 674
+    subdir: brick
+    version: 0.1.1.0
+  original:
+    commit: 81463a64288412545d6070285c04537e13c10de5
+    git: https://github.com/black-belt-badger/tui-mockup-kit.git
+    subdir: brick
 snapshots:
 - completed:
     sha256: 41f9239dc333bda1509499cc8449dd196a10b2c78cb0a0ceed63a0eedb2bea2c

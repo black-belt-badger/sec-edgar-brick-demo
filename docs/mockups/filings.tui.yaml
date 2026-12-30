@@ -1,0 +1,289 @@
+# Studio shows eight snapshots. The player below also reuses their named pieces.
+title: "EDGAR   /   Example Co"
+theme: nord
+viewport: {cols: 80, rows: 16}
+board: {columns: 2, gap: 48}
+states:
+  - name: amendment
+    description: Start on the most recent filing in the sample.
+    layout:
+      type: vertical
+      children:
+        - &header
+          type: bar
+          height: 1
+          style: "bg:surface0 fg:fg"
+          left: " [bold]EXAMPLE CO[/bold]    CIK 0000000042"
+          right: "[bold]OFFLINE SAMPLE[/bold] "
+        - type: pane
+          id: rows
+          height: 8
+          border: none
+          padding: [1, 2]
+          content:
+            - &labels
+              text: "  [bold]Form      Filed         Report date   Accession[/bold]"
+            - list:
+                selected_index: 0
+                cursor: "> "
+                items: &rows
+                  - "10-K/A    2025-12-03    2025-09-30    0000000099-25-000018"
+                  - "10-K      2025-11-14    2025-09-30    0000000099-25-000017"
+                  - "8-K       2025-11-06    2025-11-05    0000000099-25-000016"
+                  - "10-K      2024-11-15    2024-09-30    0000000099-24-000011"
+        - type: pane
+          flex: 1
+          id: detail
+          title: " 1 of 4   /   Amendment "
+          border: single
+          padding: [0, 1]
+          content:
+            - text: "10-K/A     Filed 2025-12-03     Period end 2025-09-30"
+            - text: "Accession  0000000099-25-000018"
+            - text: "Primary    amend-2025.htm"
+        - &browseKeys
+          id: keys
+          type: bar
+          height: 1
+          left: " [bold]Up/Down[/bold] select    Home/End jump    / find form"
+          right: "q or Esc quit "
+  - name: original
+    description: Down reveals the original for the same period.
+    layout:
+      type: vertical
+      children:
+        - *header
+        - &originalList
+          type: pane
+          id: rows
+          height: 8
+          border: none
+          padding: [1, 2]
+          content:
+            - *labels
+            - list: {selected_index: 1, cursor: "> ", items: *rows}
+        - type: pane
+          flex: 1
+          border: single
+          id: detail
+          title: " 2 of 4   /   Annual report "
+          padding: [0, 1]
+          content:
+            - text: "10-K       Filed 2025-11-14     Period end 2025-09-30"
+            - text: "Accession  0000000099-25-000017"
+            - text: "Primary    annual-2025.htm"
+        - *browseKeys
+  - name: wide
+    description: Same selection, with both filings for the period visible beside the list.
+    viewport: {cols: 132, rows: 15}
+    layout:
+      type: vertical
+      children:
+        - *header
+        - type: horizontal
+          id: split
+          flex: 1
+          children:
+            - type: pane
+              width: 68
+              id: results
+              title: " Filings   /   2 of 4 "
+              border: single
+              padding: [1, 2]
+              content:
+                - *labels
+                - list: {selected_index: 1, cursor: "> ", items: *rows}
+            - &originalComparison
+              type: pane
+              flex: 1
+              id: comparison
+              title: " Annual report   /   Period ended 2025-09-30 "
+              border: single
+              padding: [1, 2]
+              content:
+                - text: "[bold]Selected   10-K[/bold]                       Filed 2025-11-14"
+                - text: "Accession  0000000099-25-000017"
+                - text: "Primary    annual-2025.htm"
+                - text: " "
+                - text: "[bold]Same period   10-K/A[/bold]                  Filed 2025-12-03"
+                - text: "Accession  0000000099-25-000018"
+                - text: "Primary    amend-2025.htm"
+                - text: " "
+                - text: "The sample does not say what changed."
+        - *browseKeys
+  - name: compact
+    description: Same selection in a 40-column split terminal.
+    viewport: {cols: 40, rows: 10}
+    layout:
+      type: pane
+      border: none
+      padding: [0, 1]
+      content: &compactOriginal
+        - &company {keepOnFind: true, text: "[bold]EXAMPLE CO[/bold]    CIK 0000000042"}
+        - keepOnFind: true
+          text: "OFFLINE SAMPLE     2 of 4"
+        - spacer: true
+        - text: "> [bold]10-K[/bold]        Filed 2025-11-14"
+        - text: "  Period end       2025-09-30"
+        - keepOnFind: true
+          text: "  Accession 0000000099-25-000017"
+        - text: "  Primary   annual-2025.htm"
+        - spacer: true
+        - &compactKeys {text: "Up/Down select    / find form"}
+        - &compactQuit {text: "q or Esc quit"}
+  - name: editing
+    description: Slash from the original moves focus to the field.
+    layout:
+      type: vertical
+      children:
+        - *header
+        - *originalList
+        - type: pane
+          flex: 1
+          border: single
+          id: detail
+          title: " Find first exact form "
+          padding: [0, 1]
+          content:
+            - input: {label: Form, value: "", width: 24, focused: true}
+            - text: "Try 10-K, 10-K/A or 8-K. The list stays in filing order."
+        - &editKeys
+          id: keys
+          type: bar
+          height: 1
+          left: " [bold]Enter[/bold] find first    Backspace erase"
+          right: "Esc cancel "
+  - name: noMatch
+    description: Typing q and pressing Enter leaves the query editable.
+    layout:
+      type: vertical
+      children:
+        - *header
+        - *originalList
+        - type: pane
+          flex: 1
+          border: single
+          id: detail
+          title: " Find first exact form "
+          padding: [0, 1]
+          content:
+            - input: {label: Form, value: "q", width: 24, focused: true}
+            - text: "No exact match in this sample. Edit the form or press Esc."
+        - *editKeys
+  - name: current
+    description: A matched 8-K replaces the annual filing and its filename.
+    layout:
+      type: vertical
+      children:
+        - *header
+        - type: pane
+          id: rows
+          height: 8
+          border: none
+          padding: [1, 2]
+          content:
+            - *labels
+            - list: {selected_index: 2, cursor: "> ", items: *rows}
+        - type: pane
+          flex: 1
+          border: single
+          id: detail
+          title: " 3 of 4   /   Current report "
+          padding: [0, 1]
+          content:
+            - text: "8-K        Filed 2025-11-06     Event date 2025-11-05"
+            - text: "Accession  0000000099-25-000016"
+            - text: "Primary    unavailable in this sample"
+        - *browseKeys
+  - name: prior
+    description: End goes to the last row without wrapping.
+    layout:
+      type: vertical
+      children:
+        - *header
+        - type: pane
+          id: rows
+          height: 8
+          border: none
+          padding: [1, 2]
+          content:
+            - *labels
+            - list: {selected_index: 3, cursor: "> ", items: *rows}
+        - type: pane
+          flex: 1
+          border: single
+          id: detail
+          title: " 4 of 4   /   Annual report "
+          padding: [0, 1]
+          content:
+            - text: "10-K       Filed 2024-11-15     Period end 2024-09-30"
+            - text: "Accession  0000000099-24-000011"
+            - text: "Primary    annual-2024.htm"
+        - *browseKeys
+
+# Player-only compositions. Studio ignores this extra top-level mapping.
+# The wide layout reuses the list. Compact cards keep the full accession.
+player:
+  amendmentComparison: &amendmentComparison
+    title: " Amendment   /   Period ended 2025-09-30 "
+    content:
+      - text: "[bold]Selected   10-K/A[/bold]                     Filed 2025-12-03"
+      - text: "Accession  0000000099-25-000018"
+      - text: "Primary    amend-2025.htm"
+      - text: " "
+      - text: "[bold]Same period   10-K[/bold]                    Filed 2025-11-14"
+      - text: "Accession  0000000099-25-000017"
+      - text: "Primary    annual-2025.htm"
+      - text: " "
+      - text: "The sample does not say what changed."
+  comparisons: {original: *originalComparison, amendment: *amendmentComparison}
+  compact:
+    original: *compactOriginal
+    amendment:
+      - *company
+      - keepOnFind: true
+        text: "OFFLINE SAMPLE     1 of 4"
+      - spacer: true
+      - text: "> [bold]10-K/A[/bold]      Filed 2025-12-03"
+      - text: "  Period end       2025-09-30"
+      - keepOnFind: true
+        text: "  Accession 0000000099-25-000018"
+      - text: "  Primary   amend-2025.htm"
+      - spacer: true
+      - *compactKeys
+      - *compactQuit
+    current:
+      - *company
+      - keepOnFind: true
+        text: "OFFLINE SAMPLE     3 of 4"
+      - spacer: true
+      - text: "> [bold]8-K[/bold]         Filed 2025-11-06"
+      - text: "  Event date       2025-11-05"
+      - keepOnFind: true
+        text: "  Accession 0000000099-25-000016"
+      - text: "  Primary   unavailable in sample"
+      - spacer: true
+      - *compactKeys
+      - *compactQuit
+    prior:
+      - *company
+      - keepOnFind: true
+        text: "OFFLINE SAMPLE     4 of 4"
+      - spacer: true
+      - text: "> [bold]10-K[/bold]        Filed 2024-11-15"
+      - text: "  Period end       2024-09-30"
+      - keepOnFind: true
+        text: "  Accession 0000000099-24-000011"
+      - text: "  Primary   annual-2024.htm"
+      - spacer: true
+      - *compactKeys
+      - *compactQuit
+  compactFind:
+    - {spacer: true}
+    - text: "[bold]Find first exact form[/bold]"
+    - input: {label: Form, width: 24, focused: true}
+    - id: hint
+      text: "Try 10-K, 10-K/A or 8-K."
+    - text: "Enter find first   Backspace erase"
+    - text: "Esc cancel"
+  miss: "No exact match in this sample."

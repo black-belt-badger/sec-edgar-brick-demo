@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "board": "filings.tui.yaml",
+  "chart": "filings.scxml",
+  "scenes": [
+    {"state": "amendment", "paste": "ignore",
+     "keys": [{"key": "down", "event": "down"}, {"key": "home", "event": "home"}, {"key": "end", "event": "end"}, {"key": "/", "event": "char", "sendKey": true}, {"key": "q", "event": "char", "sendKey": true}, {"key": "escape", "event": "escape"}],
+     "views": [
+      {"name": "wide", "slots": [{"kind": "select", "target": "results", "source": "selected", "values": ["amendment", "original", "current", "prior"], "titles": [" Filings   /   1 of 4 ", " Filings   /   2 of 4 ", " Filings   /   3 of 4 ", " Filings   /   4 of 4 "]}, {"kind": "pane", "target": "comparison", "table": "comparisons", "row": "amendment"}, {"kind": "copy", "target": "keys", "view": "amendment", "node": "keys"}]},
+      {"name": "amendment", "slots": [{"kind": "select", "target": "rows", "source": "selected", "values": ["amendment", "original", "current", "prior"], "titles": []}]},
+      {"name": "compact", "slots": [{"kind": "content", "source": "selected", "table": "compact"}]}]},
+    {"state": "original", "paste": "ignore",
+     "keys": [{"key": "up", "event": "up"}, {"key": "down", "event": "down"}, {"key": "home", "event": "home"}, {"key": "end", "event": "end"}, {"key": "/", "event": "char", "sendKey": true}, {"key": "q", "event": "char", "sendKey": true}, {"key": "escape", "event": "escape"}],
+     "views": [
+      {"name": "wide", "slots": [{"kind": "select", "target": "results", "source": "selected", "values": ["amendment", "original", "current", "prior"], "titles": [" Filings   /   1 of 4 ", " Filings   /   2 of 4 ", " Filings   /   3 of 4 ", " Filings   /   4 of 4 "]}, {"kind": "pane", "target": "comparison", "table": "comparisons", "row": "original"}, {"kind": "copy", "target": "keys", "view": "original", "node": "keys"}]},
+      {"name": "original", "slots": [{"kind": "select", "target": "rows", "source": "selected", "values": ["amendment", "original", "current", "prior"], "titles": []}]},
+      {"name": "compact", "slots": [{"kind": "content", "source": "selected", "table": "compact"}]}]},
+    {"state": "current", "paste": "ignore",
+     "keys": [{"key": "up", "event": "up"}, {"key": "down", "event": "down"}, {"key": "home", "event": "home"}, {"key": "end", "event": "end"}, {"key": "/", "event": "char", "sendKey": true}, {"key": "q", "event": "char", "sendKey": true}, {"key": "escape", "event": "escape"}],
+     "views": [
+      {"name": "wide", "slots": [{"kind": "select", "target": "results", "source": "selected", "values": ["amendment", "original", "current", "prior"], "titles": [" Filings   /   1 of 4 ", " Filings   /   2 of 4 ", " Filings   /   3 of 4 ", " Filings   /   4 of 4 "]}, {"kind": "copy", "target": "comparison", "view": "current", "node": "detail"}, {"kind": "copy", "target": "keys", "view": "current", "node": "keys"}]},
+      {"name": "current", "slots": [{"kind": "select", "target": "rows", "source": "selected", "values": ["amendment", "original", "current", "prior"], "titles": []}]},
+      {"name": "compact", "slots": [{"kind": "content", "source": "selected", "table": "compact"}]}]},
+    {"state": "prior", "paste": "ignore",
+     "keys": [{"key": "up", "event": "up"}, {"key": "home", "event": "home"}, {"key": "end", "event": "end"}, {"key": "/", "event": "char", "sendKey": true}, {"key": "q", "event": "char", "sendKey": true}, {"key": "escape", "event": "escape"}],
+     "views": [
+      {"name": "wide", "slots": [{"kind": "select", "target": "results", "source": "selected", "values": ["amendment", "original", "current", "prior"], "titles": [" Filings   /   1 of 4 ", " Filings   /   2 of 4 ", " Filings   /   3 of 4 ", " Filings   /   4 of 4 "]}, {"kind": "copy", "target": "comparison", "view": "prior", "node": "detail"}, {"kind": "copy", "target": "keys", "view": "prior", "node": "keys"}]},
+      {"name": "prior", "slots": [{"kind": "select", "target": "rows", "source": "selected", "values": ["amendment", "original", "current", "prior"], "titles": []}]},
+      {"name": "compact", "slots": [{"kind": "content", "source": "selected", "table": "compact"}]}]},
+    {"state": "editing", "paste": "text",
+     "keys": [{"key": "text", "event": "char", "sendKey": true}, {"key": "enter", "event": "enter"}, {"key": "backspace", "event": "backspace"}, {"key": "escape", "event": "escape"}],
+     "views": [
+      {"name": "wide", "slots": [{"kind": "select", "target": "results", "source": "selected", "values": ["amendment", "original", "current", "prior"], "titles": [" Filings   /   1 of 4 ", " Filings   /   2 of 4 ", " Filings   /   3 of 4 ", " Filings   /   4 of 4 "]}, {"kind": "copy", "target": "comparison", "view": "editing", "node": "detail"}, {"kind": "copy", "target": "keys", "view": "editing", "node": "keys"}, {"kind": "input", "source": "query"}]},
+      {"name": "editing", "slots": [{"kind": "select", "target": "rows", "source": "selected", "values": ["amendment", "original", "current", "prior"], "titles": []}, {"kind": "input", "source": "query"}]},
+      {"name": "compact", "slots": [{"kind": "content", "source": "selected", "table": "compact", "retain": "keepOnFind", "append": "compactFind"}, {"kind": "input", "source": "query"}]}]},
+    {"state": "noMatch", "paste": "text",
+     "keys": [{"key": "text", "event": "char", "sendKey": true}, {"key": "enter", "event": "enter"}, {"key": "backspace", "event": "backspace"}, {"key": "escape", "event": "escape"}],
+     "views": [
+      {"name": "wide", "slots": [{"kind": "select", "target": "results", "source": "selected", "values": ["amendment", "original", "current", "prior"], "titles": [" Filings   /   1 of 4 ", " Filings   /   2 of 4 ", " Filings   /   3 of 4 ", " Filings   /   4 of 4 "]}, {"kind": "copy", "target": "comparison", "view": "noMatch", "node": "detail"}, {"kind": "copy", "target": "keys", "view": "noMatch", "node": "keys"}, {"kind": "input", "source": "query"}]},
+      {"name": "noMatch", "slots": [{"kind": "select", "target": "rows", "source": "selected", "values": ["amendment", "original", "current", "prior"], "titles": []}, {"kind": "input", "source": "query"}]},
+      {"name": "compact", "slots": [{"kind": "content", "source": "selected", "table": "compact", "retain": "keepOnFind", "append": "compactFind"}, {"kind": "input", "source": "query"}, {"kind": "label", "target": "hint", "fragment": "miss"}]}]}
+  ]
+}
