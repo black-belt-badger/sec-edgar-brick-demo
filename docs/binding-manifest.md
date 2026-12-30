@@ -174,6 +174,18 @@ Submit shows why the compiler and manual belong together. `firstMatches` keeps t
 
 The Browse and Find help tables pass ordered bindings, key labels and local command descriptions to `Guide.bindingHints` and `Guide.table`. The filing demo owns the distinction between short screen hints and full help, the input limit, lookup rules and filing caveats. The kit renders the XML and Markdown primitives. Shallow history, payload guards and first-match precedence have one consumer here.
 
+### From filing fields to Studio layouts
+
+`Studio.board` takes the ordered `sample`, the typed field descriptions and the authored comparison pair. `columnLine` uses each field’s title, width and formatter to produce aligned headers and rows. `detail` distinguishes a reporting period from an event date and formats a missing primary filename as “unavailable in this sample”. The local color roles distinguish selection, unavailable data and a failed search. The cursor and labels also carry that meaning in monochrome. [Layout generator](../design/Studio.hs) · [Generated board](generated/filings.tui.yaml)
+
+| Authored viewport | What the reader sees |
+| --- | --- |
+| Standard, 80×16 | Six frames inherit the board viewport: four filing selections and two Find states. The list sits above details or the focused form input. YAML anchors reuse the header, column labels and row values. |
+| Wide, 132×15 | One template places a 68-column results pane beside a comparison pane. For the authored pair the player shows the selected and same-period filings. For other scenes the manifest copies the relevant detail pane. |
+| Compact, 40×10 | One borderless card uses fragments keyed by filing. Find retains the issuer, count and accession, then appends the input and hints. The no-match scene supplies the miss label. |
+
+Across six scenes the manifest makes 18 view references to eight board templates. It tries wide, standard and compact in that order, using the first viewport that fits. The kit supplies the YAML primitives and performs the selection and slot updates. The demo owns the field policy, anchor and fragment names, pane widths, comparison relationship and content retained during Find. [Filing view bindings](../design/Bindings.hs)
+
 ## Ownership of setup and terminal playback
 
 Run `bash mockup/setup.sh` once. The demo installs its locked npm dependencies and delegates the pinned Studio build to the installed kit. Run `./play` to open the hand-authored filing control, or use `./play --generated` for the Haskell-generated filing bundle. Help works before setup, and playback works offline after setup.
