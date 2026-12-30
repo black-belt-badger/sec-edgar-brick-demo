@@ -5,6 +5,7 @@ import Data.List (intercalate)
 import Data.Proxy (Proxy)
 import GHC.Records (getField)
 import GHC.TypeLits (symbolVal)
+import TUI.Mockup.Studio (Viewport(..), bar, boardHeader, frameHeader, foreground, quote, text, verticalFrame)
 import Domain
 import Model
 import Interaction (keyName, hint)
@@ -18,15 +19,8 @@ value r (Field (_ :: Proxy k) _ _ format) = format (getField @k r)
 pad :: Int -> String -> String
 pad n s = s ++ replicate (n - length s) ' '
 
--- Quoted YAML scalars for the ASCII fixture. Markup comes only from this renderer.
-quote :: String -> String
-quote s = "'" ++ concatMap (\c -> if c == '\'' then "''" else [c]) s ++ "'"
-
 paint :: Role -> String -> String
-paint role s = "[fg:" ++ ink role ++ "]" ++ s ++ "[/fg]"
-
-text :: String -> String
-text s = "{text: " ++ quote s ++ "}"
+paint = foreground . ink
 
 array :: [String] -> String
 array xs = "[" ++ intercalate ", " xs ++ "]"
@@ -92,16 +86,15 @@ input failed = "{input: {label: Form, width: 24, focused: true, value: " ++
 
 board :: String
 board = unlines $
-  [ "# Generated from design/Model.hs. Change the Haskell source and regenerate."
-  , "title: EDGAR / generated sample", "theme: " ++ theme
-  , "viewport: {cols: 80, rows: 16}", "board: {columns: 2, gap: 48}", "states:" ] ++
+  [ "# Generated from design/Model.hs. Change the Haskell source and regenerate." ] ++
+  boardHeader "EDGAR / generated sample" theme (Viewport 80 16) 2 48 ++
   concat [normal name i (" " ++ counter i ++ " / " ++ formCode (form r) ++ " ") (detail r) browse
          | (i,(name,r)) <- numbered] ++
   concat [normal (if failed then "noMatch" else "editing") index " Find first exact form "
           [input failed, text (if failed then miss else "Type the form code including any slash.")] findForm
          | failed <- [False,True]] ++
-  [ "  - name: wide", "    viewport: {cols: 132, rows: 15}", "    layout:", "      type: vertical"
-  , "      children:", "        - *header", "        - type: horizontal", "          id: split"
+  verticalFrame "wide" (Just (Viewport 132 15)) ++
+  [ "        - *header", "        - type: horizontal", "          id: split"
   , "          flex: 1", "          children:"
   , "            - type: pane", "              id: results", "              width: 68"
   , "              title: " ++ quote (listTitle index)
@@ -112,8 +105,8 @@ board = unlines $
   , "              title: " ++ quote (" " ++ report a ++ " ")
   , "              content: " ++ pairContent a b
   , "        - " ++ footer browse
-  , "  - name: compact", "    viewport: {cols: 40, rows: 10}", "    layout:"
-  , "      type: pane", "      border: none", "      padding: [0, 1]"
+  ] ++ frameHeader "compact" (Just (Viewport 40 10)) ++
+  [ "      type: pane", "      border: none", "      padding: [0, 1]"
   , "      content: &card " ++ array (compact index a)
   , "player:", "  comparisons:", "    " ++ fst pair ++ ": " ++ comparison a b
   , "    " ++ snd pair ++ ": " ++ comparison b a
@@ -140,12 +133,12 @@ board = unlines $
     list first i = "{list: {selected_index: " ++ show i ++ ", cursor: '> ', items: " ++
                    (if first then "&rows " ++ rows else "*rows") ++ "}}"
     footer :: [Binding m] -> String
-    footer bs = "{type: bar, id: keys, height: 1, left: " ++ quote (" " ++ keys bs) ++ "}"
+    footer bs = bar [("id", "keys"), ("height", "1"), ("left", quote (" " ++ keys bs))]
     normal :: String -> Int -> String -> [String] -> [Binding m] -> [String]
     normal name i title body bindings =
-      [ "  - name: " ++ name, "    layout:", "      type: vertical", "      children:"
-      , "        - " ++ (if first then "&header {type: bar, height: 1, left: " ++
-          quote (" " ++ issuer) ++ ", right: 'OFFLINE SAMPLE '}" else "*header")
+      verticalFrame name Nothing ++
+      [ "        - " ++ (if first then "&header " ++
+          bar [("height", "1"), ("left", quote (" " ++ issuer)), ("right", quote "OFFLINE SAMPLE ")] else "*header")
       , "        - type: pane", "          id: rows", "          height: 8", "          border: none"
       , "          padding: [1, 2]", "          content:"
       , "            - " ++ (if first then "&labels " ++ text ("  " ++ columnLine Nothing) else "*labels")

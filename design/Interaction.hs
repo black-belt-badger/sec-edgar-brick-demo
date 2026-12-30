@@ -2,8 +2,9 @@
 module Interaction (chart, manual, keyName, eventName, hint, rowBindings) where
 
 import Data.Char (toLower)
-import Data.List (intercalate, nubBy)
+import Data.List (nubBy)
 import Data.Function (on)
+import qualified TUI.Mockup.SCXML as XML
 import Domain
 import Model
 
@@ -77,25 +78,22 @@ manual = unlines $
 -- Compiler for the trusted, closed fixture vocabulary. Only known names,
 -- validated literals, form codes and integers enter the chart expressions.
 chart :: String
-chart = unlines $
-  [ "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
-  , "<!-- Generated. Change design/Model.hs and regenerate. -->"
-  , "<scxml xmlns=\"http://www.w3.org/2005/07/scxml\" version=\"1.0\" datamodel=\"ecmascript\" initial=\"browse\">"
-  , "  <datamodel><data id=\"query\" expr=\"''\"/><data id=\"selected\" expr=\"'" ++ initial ++ "'\"/></datamodel>"
-  , "  <state id=\"browse\" initial=\"" ++ initial ++ "\">"
+chart = XML.document "Generated. Change design/Model.hs and regenerate." "browse" $
+  [ "  <datamodel>" ++ XML.datum "query" "''" ++ XML.datum "selected" ("'" ++ initial ++ "'") ++ "</datamodel>"
+  , "  " ++ XML.stateStart "browse" (Just initial)
   , "    <history id=\"returnRow\" type=\"shallow\"><transition target=\"" ++ initial ++ "\"/></history>" ] ++
   concatMap rowState (zip [0..] names) ++
-  [ "  </state>", "  <state id=\"find\" initial=\"editing\">"
-  , "    <onexit><assign location=\"query\" expr=\"''\"/></onexit>" ] ++
+  [ "  </state>", "  " ++ XML.stateStart "find" (Just "editing")
+  , "    <onexit>" ++ XML.assign "query" "''" ++ "</onexit>" ] ++
   concatMap (compile Nothing) findForm ++
   [ "    <state id=\"editing\"/>", "    <state id=\"noMatch\"/>"
-  , "  </state>", "  <final id=\"closed\"/>", "</scxml>" ]
+  , "  </state>", "  " ++ XML.finalState "closed" ]
   where
     names = map fst sample
     initial = fst firstRecord
     rowState (i,name) =
-      [ "    <state id=\"" ++ name ++ "\">"
-      , "      <onentry><assign location=\"selected\" expr=\"'" ++ name ++ "'\"/></onentry>" ] ++
+      [ "    " ++ XML.stateStart name Nothing
+      , "      <onentry>" ++ XML.assign "selected" ("'" ++ name ++ "'") ++ "</onentry>" ] ++
       concatMap (compile (Just i)) (rowBindings i) ++ ["    </state>"]
 
     compile :: Maybe Int -> Binding m -> [String]
@@ -108,7 +106,7 @@ chart = unlines $
       Begin -> go "find"
       Cancel -> go "returnRow"
       TypeForm limit -> [transition "editing"
-        ["query.length &lt; " ++ show limit, "/^[A-Za-z0-9 /-]$/.test(_event.data)"]
+        ["query.length < " ++ show limit, "/^[A-Za-z0-9 /-]$/.test(_event.data)"]
         (Just "query + _event.data")]
       Erase -> [transition "editing" [] (Just "query.slice(0, -1)")]
       Submit -> [transition name ["query.toUpperCase() === '" ++ code ++ "'"] Nothing
@@ -119,14 +117,7 @@ chart = unlines $
                          line <- go (names !! j)]
         event = eventName key
         guards = ["_event.data === '" ++ [c] ++ "'" | Literal c <- [key]]
-        transition target extra assign =
+        transition target extra effect =
           (if pos == Nothing then "    " else "      ") ++
-          "<transition event=\"" ++ event ++ "\"" ++
-          (case guards ++ extra of
-             [] -> ""
-             gs -> " cond=\"" ++ intercalate " &amp;&amp; " gs ++ "\"") ++
-          (if target `elem` ["editing","noMatch"] then " type=\"internal\"" else "") ++
-          " target=\"" ++ target ++ "\"" ++
-          case assign of
-            Nothing -> "/>"
-            Just expr -> "><assign location=\"query\" expr=\"" ++ expr ++ "\"/></transition>"
+          XML.transition event (guards ++ extra) scope target (XML.assign "query" <$> effect)
+          where scope = if target `elem` ["editing","noMatch"] then XML.Internal else XML.External
