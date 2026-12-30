@@ -776,7 +776,7 @@ using `node mockup/brick-traces.mjs` in color and with `NO_COLOR=1`.
 
 ## Native SA_SIGINFO on PTY disconnect
 
-Stack and npm pin `tui-mockup-kit` to `00f2caa1c380d17da678934009a447ee168f8329`. The Linux
+For this check Stack and npm pinned `tui-mockup-kit` to `00f2caa1c380d17da678934009a447ee168f8329`. The Linux
 PTY supervisor drove Find (`--browse`, then `/`) at 132×20.
 A temporary threaded executable ran the demo’s `Main.main` inside the kit’s
 `observeNativeInfoCaller` so the C handler was installed in the same process
@@ -805,3 +805,36 @@ guide byte-for-byte, passed the Haskell tests and built the source distribution.
 `npm --prefix mockup test` and `bash mockup/terminal-test.sh --generated` passed.
 All six filing scenarios passed at 40×10, 80×16 and 132×15, in color and
 with `NO_COLOR=1` (36 Brick-to-reference comparisons with `node mockup/brick-traces.mjs`).
+
+## One-shot native SIGHUP on PTY disconnect
+
+Stack and npm pin `tui-mockup-kit` to `d833140002bd1d6b8a1c7da39e7edf438b28a168`. On Linux 6.12.122
+the supervisor drove Find (`--browse`, then `/`) at 132×20 with separate input and
+output PTYs. A temporary threaded executable ran the demo’s `Main.main`
+inside the kit’s `observeNativeInfoOnceCaller` so Brick inherited the native
+handler in the same process. [Caller fixture](https://github.com/black-belt-badger/tui-mockup-kit/blob/d833140002bd1d6b8a1c7da39e7edf438b28a168/brick/test/PasteProbe.hs)
+
+| First master closed | Single delivery to the restored caller | Normal exit 129 |
+|---|---|---:|
+| Controlling PTY | Brick consumed the physical hangup. The supervisor’s fresh SIGHUP produced `SI_USER`, with its PID and real UID. | 80/80 |
+| Other PTY | Closing the controlling terminal in caller cleanup produced `SI_KERNEL`. An initially blocked SIGHUP stayed pending until the caller unblocked it. | 80/80 |
+
+Each row covers stdin or stdout as controlling terminal and SIGHUP initially
+blocked or unblocked, with 20 repetitions per combination. Before takeover and
+at caller cleanup, the fixture checked the original `sa_sigaction` pointer,
+`SA_SIGINFO | SA_RESETHAND`, and the exact `sa_mask` of `{SIGUSR1, SIGTERM}`.
+Both signals remained blocked inside the callback. A read-only `sigaction`
+query saw `SIG_DFL` on callback entry and another confirmed it after delivery.
+[Native callback](https://github.com/black-belt-badger/tui-mockup-kit/blob/d833140002bd1d6b8a1c7da39e7edf438b28a168/brick/test/hup-action-mask.c)
+
+The stock executable exited normally with 129 in all 80 back-to-back disconnects
+across both close orders and controlling endpoints. In 80 separate controls
+the supervisor sent a second unblocked SIGHUP after the reset. All 80 children
+terminated by SIGHUP with exactly one callback recorded. The supervisor checked
+the actual child wait status in both sets of runs. [PTY assertions](https://github.com/black-belt-badger/tui-mockup-kit/blob/d833140002bd1d6b8a1c7da39e7edf438b28a168/test/terminal-loss.rb)
+
+`bash ci/verify.sh` regenerated the layout, SCXML, binding manifest and user
+guide byte-for-byte, passed the Haskell tests and built the source distribution.
+`npm --prefix mockup test` and `bash mockup/terminal-test.sh --generated` passed.
+All six filing scenarios passed at 40×10, 80×16 and 132×15 in color and
+with `NO_COLOR=1` (36 comparisons with `node mockup/brick-traces.mjs`).
