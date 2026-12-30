@@ -88,6 +88,14 @@ They reject a change in agreed behavior even if every generated artifact
 agrees with that change. Changing the contract requires separately reviewing
 the examples with a person who understands the task.
 
+## Why the filing schema has its own module
+
+A filing has an accession and a reporting date even when nobody is browsing it. `Domain.hs` expresses those facts with ordinary Haskell types. `Accession` wraps the identifier, `Form` distinguishes annual, amended and current filings, and `ReportingDate` distinguishes a period end from an event date. The `Filing` record combines them with the filed date and an optional primary document path. Its only import is `GHC.Generics`. [Domain declarations](../design/Domain.hs)
+
+The split gives a schema change a visible review point. `Model.hs` supplies the example filings, the comparison pair and the typed fields in `summary` and `document`. `Generate.hs` reads the five selector names from the derived `Generic` representation of `Filing` and checks them against that authored list. Adding a fixture value for a new `internalNotes` field still stops generation until its display policy is reviewed. Keep the record, field inventory check and filing-specific display decisions in this demo, with those responsibilities in their respective modules. [Model](../design/Model.hs) · [Generator](../design/Generate.hs) · [Schema-change test](../design/check.sh)
+
+Ollama’s `Route`, `Ending` and `Usage` also describe data, but its generator has no corresponding field inventory. The recording uses a route to choose the next page, an ending to decide which reply evidence survives, and fixed token counts to illustrate cost. Keeping these declarations in the replay model serves the current walkthrough. The kit can generate and play both designs using keys, scenes and artifacts without importing either domain. [Replay model](https://github.com/black-belt-badger/ollama-brick-demo/blob/43a3c7be9c2e2f300a984a736ed1cfdad2a4e752/design/Model.hs)
+
 ## What Haskell knows without a UI interface
 
 Most business records and alternatives are products and sums. That gives
