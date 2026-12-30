@@ -60,8 +60,10 @@ for (const [width, height] of [[40, 10], [80, 16], [132, 15]]) {
 await runBrick(80, 16, async ({ waitFor, sendKey, paste, resize, waitForExit }) => {
   await waitFor(frame => assert.match(frame, /Esc quit/), 'startup');
   paste('q/');                         // Browse ignores bracketed paste
+  sendKey('tab');                      // Tab is unbound in Browse and Find
   sendKey('down');
   sendKey('/');
+  sendKey('tab');
   paste('8-!k');                       // Find accepts only form characters
   await waitFor(frame => assert.match(frame, /Form  8-k│/), 'filtered paste in Find');
   resize(30, 8);

@@ -99,8 +99,7 @@ executable sec-edgar-brick-demo
     , brick ==2.9.*
     , bytestring ==0.12.*
     , tui-mockup-kit ==0.1.3.0
-    , tui-mockup-kit-brick ==0.1.0.0
-    , vty ==6.4.*
+    , tui-mockup-kit-brick ==0.1.1.0
   default-language: Haskell2010
 
 executable sec-edgar-brick-demo-generate

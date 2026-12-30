@@ -22,7 +22,7 @@ The [generated mockup](docs/binding-manifest.md#pre-brick-baseline) is the
 behavioral reference. The native app uses the same [filings and typed key
 bindings](design/Model.hs), first-match ordering, field formatters and hints.
 The [pure handler](app/Browser.hs) applies a command to the selected filing
-and Find draft. The [Brick adapter](app/FilingApp.hs) translates Vty events
+and Find draft. The [Brick adapter](app/FilingApp.hs) receives decoded keys
 and draws a single record, list and detail, or side-by-side comparison at
 the reference sizes. Brick owns widget borders, spacing and terminal color
 conversion. The SCXML, YAML, bindings and guide remain independently playable.
@@ -31,6 +31,8 @@ The [existing filing browser and plain summary](https://github.com/black-belt-ba
 run separately.
 
 Browse searches the bindings enabled for the selected row. Find searches its explicit keys first and then handles a single character as form input. The kit returns the matching typed command. Selection, text filtering, paste and quit remain in the filing reducer. [Binding lookup contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/b9624a18b18f6ca3f2fe2a6e24b1cdf166b8c64b/README.md#applying-typed-bindings-in-a-native-reducer)
+
+The adapter passes decoded physical key names to the browser. Tab is unbound here. A literal slash opens Find in Browse and becomes part of the form code while editing. [Vty decoding contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/4c6e73dfd3a37134e71ccf23f7fc35e33bbba227/README.md#from-vty-input-to-a-physical-key)
 
 The shared Brick runner handles resize, monochrome mode, bracketed paste setup and exit. This demo sets its 40×10 minimum, maps physical keys to Browse and Find, and filters pasted form text by mode. The filing list, selection, comparison and Find field belong to this demo. [Adapter comparison](https://github.com/black-belt-badger/tui-mockup-kit/blob/7021dde5b549722432a84b0e24463a9b2a2a9ade/README.md#native-brick-adapters)
 

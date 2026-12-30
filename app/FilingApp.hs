@@ -5,7 +5,7 @@ import Brick.Widgets.Border (borderWithLabel)
 import qualified Data.ByteString.Char8 as Bytes
 import Data.List (intercalate)
 import qualified TUI.Mockup.Brick as Terminal
-import qualified Graphics.Vty as V
+import TUI.Mockup.Binding (physicalName)
 import Browser
 import Domain
 import Model
@@ -29,13 +29,8 @@ runBrowser = Terminal.runTerminal terminal initial
 handle :: Terminal.Input -> Browser -> Maybe Browser
 handle (Terminal.Paste bytes) s = Just (paste s (Bytes.unpack bytes))
 handle (Terminal.KeyPress k) s =
-  let next = maybe s (press s) (physical k)
+  let next = maybe s (press s . physicalName) (Terminal.decodeVtyKey k)
   in if mode next == Closed then Nothing else Just next
-
-physical :: V.Key -> Maybe String
-physical (V.KChar c) = Just [c]
-physical k = lookup k [(V.KUp,"up"), (V.KDown,"down"), (V.KHome,"home"), (V.KEnd,"end"),
-                       (V.KEnter,"enter"), (V.KBS,"backspace"), (V.KEsc,"escape")]
 
 draw :: (Int, Int) -> Browser -> View
 draw size s
