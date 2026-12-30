@@ -98,6 +98,18 @@ The demo owns row order, the comparison pair, match and cancel behavior, and the
 
 Both Find children inherit their transitions from `find`. Its character guard accepts a single ASCII letter, digit, space, slash or hyphen while the query is under 20 characters. Typing and Backspace target `editing` internally, so correcting a miss keeps the draft. The order of the Enter guards matters. The 10-K guard targets `original`, the first annual filing in fixture order, even though `prior` also has that form. The demo owns this choice, the edit rules and the cancel destination. In a temporary copy, pointing that guard at `prior` still passed player preflight and returned the wrong filing. [Chart generator](../design/Interaction.hs) · [Filing acceptance traces](mockups/traces.json)
 
+## Reading the generated filing board
+
+The board contains eight named layouts for six playable scenes. Four row layouts and the two Find layouts inherit the board’s 80×16 viewport. Each stacks an issuer bar, the filing list, a detail or Find pane and the key bar. Every scene can also request the same `wide` or `compact` layout, giving 18 manifest view entries. The two-column board with a gap of 48 arranges examples in Studio. The terminal chooses one layout using the active scene’s ordered views. [Generated board](generated/filings.tui.yaml) · [Manifest](generated/bindings.json)
+
+| Viewport | What the reader sees | How the board supplies it |
+| --- | --- | --- |
+| 132×15 wide | A 68-column filing list alongside a flexible comparison or detail pane. | For the original and amendment, `player.comparisons` supplies the authored pair. For other rows and Find, the manifest copies the relevant detail pane from a standard template. |
+| 80×16 standard | A list above the selected filing or Find form. | YAML aliases reuse the header, column headings and list items. The template supplies the detail, and slots set the live selection and query where needed. |
+| 40×10 compact | A single filing card. During Find, the reader can still see the issuer, row count and accession while editing. | `player.compact` provides a card per row. Find retains the items tagged `keepOnFind`, appends `compactFind`, then fills its input. On a miss, the `miss` fragment replaces the hint. |
+
+Two kinds of reuse are visible in the YAML. The parser resolves an alias such as `*rows` when it reads the file. The player selects a compact card later, using the live `selected` value. In a session on the original filing, searching for `z` and pressing Enter showed the same accession and miss message at 40×10, 80×16 and 132×15. The demo owns which comparison to show and which facts survive a narrower terminal. Edit its Haskell layout and slot declarations together when that choice changes. [Layout generator](../design/Studio.hs) · [Slot declarations](../design/Bindings.hs) · [Rendered filing tests](../mockup/test.mjs)
+
 ## Reproduce the checks
 
 Run in either checkout after setup. Stack is needed for generation and
