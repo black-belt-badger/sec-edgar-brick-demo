@@ -378,3 +378,19 @@ Verified with `bash ci/verify.sh`, `npm --prefix mockup test`, the generated
 terminal suite and `node mockup/brick-traces.mjs`. All six filing scenarios
 passed on Brick at three sizes in color and monochrome. The peer installation
 also ran this demo's generated terminal scenario in monochrome.
+
+## Physical disconnect of the installed executable
+
+Stack and npm both pin `tui-mockup-kit` at
+`17e8d9082cb023ba584bb7ab193735de7a2ae965`. A Linux supervisor launched the installed
+`sec-edgar-brick-demo --browse` as the foreground session leader on a fresh
+132×20 PTY. It opened Find and waited for `Esc cancel`, verified the
+foreground process group, then closed the last PTY master. In 100 of 100 runs,
+the parent observed `WIFEXITED` with `WEXITSTATUS == 129`. Vty wrote a
+`setTerminalAttributes` I/O diagnostic to the separate stderr during disconnect.
+[Shared fix and regression test](https://github.com/black-belt-badger/tui-mockup-kit/blob/17e8d9082cb023ba584bb7ab193735de7a2ae965/README.md#brick-disconnect-and-the-parents-wait-status)
+
+`bash ci/verify.sh` regenerated the Studio YAML, SCXML, bindings and guide
+byte-for-byte. `npm --prefix mockup test` and the generated-player terminal
+suite passed. `node mockup/brick-traces.mjs` passed all six filing scenarios
+at three sizes, both in color and with `NO_COLOR=1`.
