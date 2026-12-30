@@ -7,6 +7,7 @@ trap 'rm -rf "$tmp"' EXIT
 generate() {
   stack exec runghc -- -Wall -Werror -i"$1" "$1/Generate.hs" "$tmp"
 }
+stack build
 generate design
 for file in filings.tui.yaml filings.scxml guide.md bindings.json; do
   diff -u "docs/generated/$file" "$tmp/$file"
@@ -20,7 +21,7 @@ generate "$tmp"
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { compileDocument } from './.studio/dist/index.js';
-import { loadPlayer } from './preview.mjs';
+import { loadPlayer } from '@black-belt-badger/tui-mockup-kit';
 const read = file => readFileSync(process.argv[2] + '/' + file, 'utf8');
 const frames = compileDocument(read('filings.tui.yaml')).screens;
 const player = await loadPlayer(process.argv[2] + '/bindings.json');

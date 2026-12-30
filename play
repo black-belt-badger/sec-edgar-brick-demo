@@ -28,8 +28,8 @@ if "$help"; then
   cat "$(dirname -- "$file")/guide.md"
   exit 0
 fi
-if [[ ! -f "$root/mockup/.studio/dist/index.js" || ! -d "$root/mockup/node_modules/@tinyactors/scxmljs" ]]; then
+if [[ ! -f "$root/mockup/.studio/dist/index.js" || ! -f "$root/mockup/node_modules/@black-belt-badger/tui-mockup-kit/player/terminal.mjs" ]]; then
   echo 'Run bash mockup/setup.sh from the repository root once, then ./play.' >&2
   exit 1
 fi
-exec node "$root/mockup/terminal.mjs" "$file" "${options[@]}"
+exec node "$root/mockup/node_modules/@black-belt-badger/tui-mockup-kit/player/terminal.mjs" "$file" "${options[@]}"

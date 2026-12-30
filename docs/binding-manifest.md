@@ -1,5 +1,7 @@
 # One terminal player for two Haskell designs
 
+**Current integration.** The shared implementation now lives in [tui-mockup-kit](https://github.com/black-belt-badger/tui-mockup-kit). Run `make build` to regenerate the bundle. The measurements and vendoring discussion below describe the original experiment.
+
 **30 December 2026 · [SEC/EDGAR #13](https://github.com/black-belt-badger/sec-edgar-brick-demo/issues/13) · [Ollama #6](https://github.com/black-belt-badger/ollama-brick-demo/issues/6)**
 
 **The fourth file works.** The player can run either walkthrough from a
@@ -51,7 +53,7 @@ Edit the Haskell [model](../design/Model.hs) and its interpreters.
 | `*.tui.yaml` | [Studio.hs](../design/Studio.hs) | Which cells, labels, styles, node IDs and viewport sizes exist? |
 | `*.scxml` | [Interaction.hs](../design/Interaction.hs) | Which transitions and guards apply? What data survives a key or a reset? |
 | [`guide.md`](generated/guide.md) | The same commands and hints | Which controls and effects should the reader expect? |
-| [`bindings.json`](generated/bindings.json) | [Bindings.hs](../design/Bindings.hs) and the shared [Manifest.hs](../design/Manifest.hs) | How does this key reach that chart, and where does its snapshot appear? |
+| [`bindings.json`](generated/bindings.json) | [Bindings.hs](../design/Bindings.hs) and the shared [Manifest.hs](https://github.com/black-belt-badger/tui-mockup-kit/blob/1c19135e98397b96183c9980aaa2c3d830add3e8/src/TUI/Mockup/Manifest.hs) | How does this key reach that chart, and where does its snapshot appear? |
 
 Take the physical **Esc** key. Both terminals decode it as `escape`.
 In EDGAR Find, the manifest sends `escape`. The chart restores shallow
@@ -73,41 +75,9 @@ A typed `x` in Find carries a string payload. The pause receives a named
 event without a payload. Both Haskell producers reuse the event names
 from their own chart compiler. No transition target appears in the manifest.
 
-## Version 1 contract
+## Applying the binding contract
 
-The root carries `version: 1`, sibling filenames `board` and `chart`, and
-an array of `scenes`. Each non-final active leaf has exactly one scene.
-Compound ancestors can supply transitions. Final completion exits the player.
-
-* **Input.** Each scene declares `state`, `keys`, `paste` and `views`. A key
-  is a printable ASCII character, a supported named key or the `text`
-  fallback. Exact keys win. Unmapped input is ignored. `sendKey` includes
-  the character as event data. Bracketed paste is either `ignore` or
-  `text`. The latter uses only the text fallback, so a pasted newline
-  cannot submit a form. Without bracketed paste the terminal may deliver
-  pasted characters as ordinary keystrokes.
-* **Order.** The [driver](../mockup/terminal.mjs) queues decoded input.
-  The [player](../mockup/preview.mjs) reads the current leaf when delivering
-  each key, then waits for the chart to settle. A fast `/q` therefore enters
-  `q` in Find. Resize reads the same snapshot without dispatching an event.
-* **Layout.** Each view names a Studio template and lists ordered slots.
-  The first template fitting both dimensions wins. A template inherits
-  the board viewport when it omits one. At 132 × 15 EDGAR's wide view
-  fits even though the 80 × 16 view is too tall. Below the common minimum
-  for that bundle only Ctrl+C and resizing remain available.
-* **Slots.** Each render starts with a fresh layout. `source` names a
-  snapshot field. `target` names a unique node ID where needed. A slot can
-  insert a fragment before a later slot fills an input inside it.
-
-| Operation | Effect |
-| --- | --- |
-| `text`, `right` | Set node text or the right side of a bar, with a declared suffix for the bar. |
-| `flag` | Use the node's `checked` label for true or 1. Otherwise retain its example text. |
-| `select` | Map a snapshot value to one list index and an optional matching pane title. |
-| `copy` | Copy a bar or the title and contents of a pane from another Studio template. |
-| `pane`, `label` | Read a named pane fragment or a label from the board's `player` map. |
-| `content` | Look up a list of items by snapshot value. Optionally keep tagged items and append another fragment. |
-| `input` | Fill the unique input in the composed layout from a string field. |
+The library maintains the [version 1 contract](https://github.com/black-belt-badger/tui-mockup-kit/tree/85f1a4ff47f53ad35587ab37557ef3099cb4e2e5#binding-manifest-v1). It defines input dispatch, viewport selection and each supported slot.
 
 For example, compact Find selects a card by `selected`, retains items tagged
 `keepOnFind` and appends `compactFind`. It fills the input from `query` and,
@@ -131,7 +101,7 @@ tmux for the terminal checks. The first command intentionally refreshes
 the four text artifacts. The second uses temporary copies.
 
 ```sh
-stack exec runghc -- -Wall -Werror -idesign design/Generate.hs docs/generated
+make build
 bash design/check.sh
 ./play --generated --check
 npm --prefix mockup test
@@ -141,14 +111,9 @@ bash mockup/terminal-test.sh --generated --mono
 
 From SEC run `bash mockup/check-shared.sh ../ollama-brick-demo`. From Ollama
 run `bash mockup/check-shared.sh ../sec-edgar-brick-demo`. The
-[cross-check](../mockup/check-shared.sh) compares the common sources, stages
-the other demo's four files, then runs its shell acceptance test in a
-private terminal against **this** installation. No JavaScript from the
-other demo is loaded. Each repository carries the same player and Haskell
-writer so it works alone. Run this comparison after changes to either
-copy. A separately versioned distribution would remove that maintenance risk.
+[cross-check](../mockup/check-shared.sh) stages the other demo's four files and runs its terminal acceptance test using this installation of the pinned shared player.
 
-[Contract tests](../mockup/bindings.test.mjs) change a physical key in JSON
+[Contract tests](https://github.com/black-belt-badger/tui-mockup-kit/blob/1c19135e98397b96183c9980aaa2c3d830add3e8/test/contract.mjs) change a physical key in JSON
 alone and reject broken bundles. The separate Haskell mutation tests
 change `/` to `?` or `x` to `z` and play the regenerated files, including
 the old key as a negative check. The independent [scenario tests](../mockup/test.mjs)

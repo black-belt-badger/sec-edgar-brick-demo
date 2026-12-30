@@ -2,7 +2,14 @@
   "name": "edgar-design-preview",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.12" },
-  "scripts": { "test": "node --test test.mjs bindings.test.mjs && EDGAR_GENERATED=1 node --test test.mjs" },
-  "dependencies": { "@tinyactors/scxmljs": "0.6.0" }
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "test": "MOCKUP_BUNDLE_DIR=../docs/generated node node_modules/@black-belt-badger/tui-mockup-kit/test/contract.mjs && node --test test.mjs && EDGAR_GENERATED=1 node --test test.mjs"
+  },
+  "dependencies": {
+    "@black-belt-badger/tui-mockup-kit": "https://codeload.github.com/black-belt-badger/tui-mockup-kit/tar.gz/85f1a4ff47f53ad35587ab37557ef3099cb4e2e5",
+    "tui-studio": "file:.studio"
+  }
 }

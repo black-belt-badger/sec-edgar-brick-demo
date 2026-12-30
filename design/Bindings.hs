@@ -1,7 +1,7 @@
 module Bindings (bindingsJSON) where
 
 import Interaction (eventName, rowBindings)
-import Manifest
+import TUI.Mockup.Manifest
 import Model
 import Studio (listTitle)
 

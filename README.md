@@ -1,5 +1,7 @@
 # SEC EDGAR Brick demo
 
+Build the demo and regenerate its four design artifacts with `make build`. The generator and terminal player use the same pinned revision of [tui-mockup-kit](https://github.com/black-belt-badger/tui-mockup-kit). Each demo owns its Haskell design and acceptance tests. Playback uses the checked-in bundle.
+
 This standalone project is reserved for a future tutorial on how to follow an offline filing from the list to its details.
 The Haskell starter prints a short introduction and usage. It has no interactive screen,
 service connection, credentials or sibling checkout requirements.

@@ -92,7 +92,7 @@ most important missing specification for a third application.
 | Minimum / normal / wide | 40 × 10, 80 × 16, 132 × 15 | 40 × 12, 80 × 16, 132 × 20 |
 | Meaning of a successful result | Correct accession, date and document availability | Correct terminal outcome, context eligibility and usage uncertainty |
 
-The [SEC adapter](../../mockup/preview.mjs) uses a `player` mapping and
+The [SEC adapter](https://github.com/black-belt-badger/sec-edgar-brick-demo/blob/35afd3850c8622cc16a24c4c78931dd46cc77857/mockup/preview.mjs) uses a `player` mapping and
 composes pieces. The [Ollama adapter](https://github.com/black-belt-badger/ollama-brick-demo/blob/b79cfe3b75bf0354bf5d3560d818fb333c39f554/mockup/preview.mjs)
 uses suffixes, `bindText`, `bindRight` and flags. These conventions are
 ours. A Studio canvas alone shows the example values. Avoid encoding a
@@ -110,7 +110,7 @@ string a user might type.
 * [The common engine](lab/engine.mjs) loads the board, indexes views,
   starts the interpreter, dispatches events, waits for settlement, checks
   viewport fit and formats monochrome or styled lines. The 83-line driver
-  comes from [the SEC terminal loop](../../mockup/terminal.mjs) with
+  comes from [the SEC terminal loop](https://github.com/black-belt-badger/sec-edgar-brick-demo/blob/35afd3850c8622cc16a24c4c78931dd46cc77857/mockup/terminal.mjs) with
   [a small adapter change](lab/sec-edgar.patch). It owns raw mode, queued
   keys, bracketed paste boundaries, redraw, resize, signal handling, cursor
   and terminal restoration. The [Ollama changes](lab/ollama.patch) supply

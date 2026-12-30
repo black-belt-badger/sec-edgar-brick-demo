@@ -41,7 +41,6 @@ extra-source-files:
     design/Domain.hs
     design/Generate.hs
     design/Bindings.hs
-    design/Manifest.hs
     design/Interaction.hs
     design/Model.hs
     design/Studio.hs
@@ -67,12 +66,10 @@ extra-source-files:
     mockup/package.json
     mockup/package-lock.json
     mockup/setup.sh
-    mockup/preview.mjs
-    mockup/terminal.mjs
     mockup/test.mjs
-    mockup/bindings.test.mjs
     mockup/check-shared.sh
     mockup/terminal-test.sh
+    Makefile
     package.yaml
     stack.yaml
     stack.yaml.lock
@@ -91,4 +88,21 @@ executable sec-edgar-brick-demo
   ghc-options: -Wall -Wcompat
   build-depends:
       base ==4.20.*
+  default-language: Haskell2010
+
+executable sec-edgar-brick-demo-generate
+  main-is: Generate.hs
+  other-modules:
+      Bindings
+      Domain
+      Interaction
+      Model
+      Studio
+      Paths_sec_edgar_brick_demo
+  hs-source-dirs:
+      design
+  ghc-options: -Wall -Wcompat
+  build-depends:
+      base ==4.20.*
+    , tui-mockup-kit ==0.1.0.0
   default-language: Haskell2010

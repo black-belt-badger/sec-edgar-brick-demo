@@ -2,3 +2,6 @@ snapshot: lts-24.67
 compiler: ghc-9.10.3
 require-stack-version: "== 3.11.1"
 packages: [.]
+extra-deps:
+  - git: https://github.com/black-belt-badger/tui-mockup-kit.git
+    commit: 85f1a4ff47f53ad35587ab37557ef3099cb4e2e5

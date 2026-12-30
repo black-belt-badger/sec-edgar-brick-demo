@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { compileDocument } from './.studio/dist/index.js';
-import { loadPlayer, displayLines } from './preview.mjs';
+import { loadPlayer, displayLines } from '@black-belt-badger/tui-mockup-kit';
 
 const generated = process.env.EDGAR_GENERATED === '1';
 const dir = new URL(generated ? '../docs/generated/' : '../docs/mockups/', import.meta.url);

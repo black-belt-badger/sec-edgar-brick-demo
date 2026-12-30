@@ -31,7 +31,6 @@ extra-source-files:
   - design/Domain.hs
   - design/Generate.hs
   - design/Bindings.hs
-  - design/Manifest.hs
   - design/Interaction.hs
   - design/Model.hs
   - design/Studio.hs
@@ -57,12 +56,10 @@ extra-source-files:
   - mockup/package.json
   - mockup/package-lock.json
   - mockup/setup.sh
-  - mockup/preview.mjs
-  - mockup/terminal.mjs
   - mockup/test.mjs
-  - mockup/bindings.test.mjs
   - mockup/check-shared.sh
   - mockup/terminal-test.sh
+  - Makefile
   - package.yaml
   - stack.yaml
   - stack.yaml.lock
@@ -74,3 +71,10 @@ executables:
     ghc-options: -Wall -Wcompat
     dependencies:
       - base >= 4.20 && < 4.21
+  sec-edgar-brick-demo-generate:
+    source-dirs: design
+    main: Generate.hs
+    ghc-options: -Wall -Wcompat
+    dependencies:
+      - base >= 4.20 && < 4.21
+      - tui-mockup-kit == 0.1.0.0

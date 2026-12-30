@@ -20,7 +20,7 @@ identity. A screenshot alone can hide a failure in any of the last four.
 Use [TUI Studio](https://github.com/marcus/tui-studio/tree/001147d099c9cede141bc9468d344c679a4ffe71)
 for cells, [SCXML](https://www.w3.org/TR/scxml/) for input behavior and
 [JSON examples](mockups/traces.json) for independent expectations.
-The [binding manifest](binding-manifest.md) tells the [shared player](../mockup/preview.mjs)
+The [binding manifest](binding-manifest.md) tells the [shared player](https://github.com/black-belt-badger/tui-mockup-kit/blob/1c19135e98397b96183c9980aaa2c3d830add3e8/player/preview.mjs)
 how to connect the two specifications. Keep this design lab optional and separate from
 the Haskell executable. No network, SEC data, browser or server is needed
 during play.
@@ -29,7 +29,7 @@ during play.
 | --- | --- | --- |
 | [Studio YAML](mockups/filings.tui.yaml) | Reviewable screens, reusable YAML anchors, actual character cells, ANSI and SVG from the same layout | Finite templates, width budgets, identity labels and bindings |
 | [SCXML](mockups/filings.scxml) via [scxmljs](https://scxmljs.tinyactors.dev/docs/getting-started/) | Hierarchical modes, guarded transitions, history and an inspectable data model | Event vocabulary, query policy and a bounded fixture |
-| [Node terminal driver](../mockup/terminal.mjs) | Direct use of both JavaScript APIs, terminal input and resize, no second renderer | Key decoding, paste policy, cleanup and fitting a reviewed template to the terminal |
+| [Node terminal driver](https://github.com/black-belt-badger/tui-mockup-kit/blob/1c19135e98397b96183c9980aaa2c3d830add3e8/player/terminal.mjs) | Direct use of both JavaScript APIs, terminal input and resize, no second renderer | Key decoding, paste policy, cleanup and fitting a reviewed template to the terminal |
 | [Trace and frame tests](../mockup/test.mjs) | The same key sequences check state, text, selected record and available actions | Independent expected values including missing information |
 
 The Studio board has its own navigation. A statechart has no intrinsic

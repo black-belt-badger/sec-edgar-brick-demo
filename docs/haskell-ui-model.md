@@ -49,7 +49,7 @@ monochrome test.
 | [Model.hs](../design/Model.hs) | Ordered example records, typed columns, labels, comparison pair, mode-specific bindings and color roles | The compact declaration to edit |
 | [Studio.hs](../design/Studio.hs) | Layout rules for this task, with field projections and key hints | [Studio YAML](generated/filings.tui.yaml) with eight examples and player templates |
 | [Interaction.hs](../design/Interaction.hs) | Command meanings, chart translation, first matches, explanations and examples | [SCXML](generated/filings.scxml) and [Markdown guide](generated/guide.md) |
-| [Bindings.hs](../design/Bindings.hs) and [Manifest.hs](../design/Manifest.hs) | Physical keys, paste, view priority and slot mappings | [Binding manifest](generated/bindings.json) |
+| [Bindings.hs](../design/Bindings.hs) and [Manifest.hs](https://github.com/black-belt-badger/tui-mockup-kit/blob/1c19135e98397b96183c9980aaa2c3d830add3e8/src/TUI/Mockup/Manifest.hs) | Physical keys, paste, view priority and slot mappings | [Binding manifest](generated/bindings.json) |
 | [Generate.hs](../design/Generate.hs) | Schema coverage and fixture validation, then the four writers | Reproducible files that can be reviewed and played without GHC |
 
 Here is the useful distinction. A **single source of truth** means each
@@ -206,11 +206,11 @@ not evidence that a universal UI generator will pay for itself.
 ## Reproduce the experiment
 
 Use the repository toolchain and [player setup](../README.md#play-the-mockup).
-Only the generator uses GHC. It needs `base` alone. The tests also need
+Only the generator uses GHC. It uses `base` and the pinned `tui-mockup-kit` library. The tests also need
 the installed player dependencies and tmux for terminal checks.
 
 ```sh
-stack exec runghc -- -idesign design/Generate.hs docs/generated  # intentional refresh
+make build  # intentional refresh
 bash design/check.sh                                           # compare in a temporary directory
 npm --prefix mockup test
 bash mockup/terminal-test.sh --generated
