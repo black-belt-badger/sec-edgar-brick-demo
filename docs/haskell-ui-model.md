@@ -1,5 +1,9 @@
 # How much interface can we derive from Haskell?
 
+**Follow-up.** [The proposed library](filing-library.md#fit-with-the-typed-ui-proposal)
+adds a distinction between local questions, durable changes and explicitly
+approved network work to the interaction model.
+
 **Decision and working experiment · 30 December 2026 · [Issue #6](https://github.com/black-belt-badger/sec-edgar-brick-demo/issues/6)**
 
 **Use the program as the authority once a design is adopted.** Keep an

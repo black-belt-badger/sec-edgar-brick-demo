@@ -26,6 +26,9 @@ extra-source-files:
   - design/check.sh
   - docs/filing-ergonomics.md
   - docs/filing-field-test.md
+  - docs/filing-library.md
+  - docs/filing-library-check.mjs
+  - docs/issuer-downloads.md
   - docs/mockup-languages.md
   - docs/mockups/README.md
   - docs/mockups/filings.salt

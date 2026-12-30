@@ -43,6 +43,17 @@ See the [screen examples](docs/mockups/README.md) and the
 
 ## Design research
 
+[A filing library that can explain what it knows](docs/filing-library.md)
+separates local queries, durable decisions and external work. It covers
+SQLite, event sourcing, CQRS and polyglot persistence. Run
+`node docs/filing-library-check.mjs` with Node 24 for a small synthetic
+replay and rollback experiment.
+
+[Preparing an issuer for offline work](docs/issuer-downloads.md) proposes
+bulk retrieval by CIK and filing year, visible network budgets, coverage
+and recovery. These are research notes. The player does not download
+filings or save a real library.
+
 [How much interface can we derive from Haskell?](docs/haskell-ui-model.md)
 tests a [compact Haskell description](design/Model.hs) that generates
 Studio YAML, SCXML and a user guide. It also examines the real SEC API’s
