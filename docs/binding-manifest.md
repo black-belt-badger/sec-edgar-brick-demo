@@ -347,3 +347,18 @@ runs the installed player fault tests. The native fault probe lives in the kit.
 Run `bash mockup/terminal-test.sh --generated` and
 `node mockup/brick-traces.mjs` after setup and build.
 [Shared runtime failure contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/4e5cdecd4ffa869c5d84ecc5e2e4207171f9672c/README.md#input-and-redraw-failures-after-startup)
+
+## Losing the terminal
+
+The player and Brick runner inherit the kit's EOF, SIGHUP and SIGTERM handling.
+With a live terminal both signals restore the shell. On disconnect the parent can
+observe exit 129. Browse selection, Find editing and filing assertions remain in this demo.
+The installed player runtime suite and the kit's native probe exercise the terminal lifecycle.
+On Linux the PTY fixture uses Ruby's standard library, `stty` and `ps`.
+[Shared terminal-loss contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/b77d4a4c2db93de774e3359473cc75c32cf9a2a8/README.md#eof-sighup-and-sigterm-after-takeover)
+
+Verified with `bash ci/verify.sh`, `npm --prefix mockup test`, the generated
+terminal suite and `node mockup/brick-traces.mjs`. All six filing scenarios
+passed at three sizes in color and monochrome. Both attached signals also
+passed through `./play --generated` and the installed `--browse` executable
+with the expected exit status and restored tmux pane.
