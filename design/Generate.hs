@@ -11,6 +11,7 @@ import Domain
 import Model
 import Interaction (chart, manual, keyName)
 import Studio (board, fieldName)
+import Bindings (bindingsJSON)
 
 -- Generic inspection of a single record product. No values are displayed
 -- simply because their labels were discovered.
@@ -65,3 +66,4 @@ main = do
   writeFile (out ++ "filings.tui.yaml") board
   writeFile (out ++ "filings.scxml") chart
   writeFile (out ++ "guide.md") manual
+  writeFile (out ++ "bindings.json") bindingsJSON

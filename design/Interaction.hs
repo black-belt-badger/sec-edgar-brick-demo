@@ -1,5 +1,5 @@
 {-# LANGUAGE GADTs #-}
-module Interaction (chart, manual, keyName, hint) where
+module Interaction (chart, manual, keyName, eventName, hint, rowBindings) where
 
 import Data.Char (toLower)
 import Data.List (intercalate, nubBy)
@@ -11,6 +11,20 @@ keyName :: Key -> String
 keyName (Named k) = k
 keyName (Literal c) = [c]
 keyName FormText = "Text"
+
+eventName :: Key -> String
+eventName (Named "Esc") = "escape"
+eventName (Named k) = map toLower k
+eventName _ = "char"
+
+-- An edge key has no transition beyond the list. Omit it from dispatch too.
+rowBindings :: Int -> [Binding Browse]
+rowBindings i = filter enabled browse
+  where
+    enabled :: Binding Browse -> Bool
+    enabled (Bind _ Previous) = i > 0
+    enabled (Bind _ Next) = i + 1 < length sample
+    enabled _ = True
 
 hint :: Command m -> String
 hint Previous = "previous"
@@ -82,7 +96,7 @@ chart = unlines $
     rowState (i,name) =
       [ "    <state id=\"" ++ name ++ "\">"
       , "      <onentry><assign location=\"selected\" expr=\"'" ++ name ++ "'\"/></onentry>" ] ++
-      concatMap (compile (Just i)) browse ++ ["    </state>"]
+      concatMap (compile (Just i)) (rowBindings i) ++ ["    </state>"]
 
     compile :: Maybe Int -> Binding m -> [String]
     compile pos (Bind key action) = case action of
@@ -103,11 +117,8 @@ chart = unlines $
         go target = [transition target [] Nothing]
         move n = [line | Just i <- [pos], let j = i+n, j >= 0, j < length names,
                          line <- go (names !! j)]
-        (event,guards) = case key of
-          Literal c -> ("char", ["_event.data === '" ++ [c] ++ "'"])
-          FormText -> ("char", [])
-          Named "Esc" -> ("escape", [])
-          Named k -> (map toLower k, [])
+        event = eventName key
+        guards = ["_event.data === '" ++ [c] ++ "'" | Literal c <- [key]]
         transition target extra assign =
           (if pos == Nothing then "    " else "      ") ++
           "<transition event=\"" ++ event ++ "\"" ++

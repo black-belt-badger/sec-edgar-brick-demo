@@ -1,5 +1,10 @@
 # How much of two terminal mockups can we share?
 
+**Follow-up.** The [fourth artifact experiment](../binding-manifest.md)
+now runs both demos without application-specific JavaScript in the player.
+The measurements and rehearsal below describe the earlier extraction at
+its pinned revisions.
+
 **Feasibility study · 30 December 2026 · [SEC #12](https://github.com/black-belt-badger/sec-edgar-brick-demo/issues/12) · [Ollama #5](https://github.com/black-belt-badger/ollama-brick-demo/issues/5)**
 
 **Share the terminal player first. Give it a small Haskell library for

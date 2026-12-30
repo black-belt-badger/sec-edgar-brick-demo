@@ -1,5 +1,5 @@
 {-# LANGUAGE GADTs, ScopedTypeVariables, TypeApplications #-}
-module Studio (board, fieldName) where
+module Studio (board, fieldName, listTitle) where
 
 import Data.List (intercalate)
 import Data.Proxy (Proxy)
@@ -37,6 +37,9 @@ columnLine row = concat [pad width (maybe title (flip value f) row)
 
 counter :: Int -> String
 counter i = show (i+1) ++ " of " ++ show (length sample)
+
+listTitle :: Int -> String
+listTitle i = " Filings   /   " ++ counter i ++ " "
 
 primaryText :: Filing -> String
 primaryText r = maybe (paint Unavailable s) (const s) (primary r)
@@ -101,7 +104,7 @@ board = unlines $
   , "      children:", "        - *header", "        - type: horizontal", "          id: split"
   , "          flex: 1", "          children:"
   , "            - type: pane", "              id: results", "              width: 68"
-  , "              title: " ++ quote (" Filings   /   " ++ counter index ++ " ")
+  , "              title: " ++ quote (listTitle index)
   , "              border: single", "              padding: [1, 2]", "              content:"
   , "                - *labels", "                - " ++ list False index
   , "            - type: pane", "              id: comparison", "              flex: 1"
@@ -117,7 +120,7 @@ board = unlines $
   , "  compact:" ] ++
   [ "    " ++ name ++ ": " ++ (if i == index then "*card" else array (compact i r))
   | (i,(name,r)) <- numbered ] ++
-  [ "  compactFind:", "    - " ++ text "Find first exact form", "    - " ++ input False
+  [ "  compactFind:", "    - {spacer: true}", "    - " ++ text "Find first exact form", "    - " ++ input False
   , "    - {id: hint, text: 'Type a form code.'}"
   , "    - " ++ text (keys [bnd | bnd@(Bind _ cmd) <- findForm, primaryKey cmd])
   , "    - " ++ text (keys [bnd | bnd@(Bind _ Cancel) <- findForm])

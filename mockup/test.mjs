@@ -1,8 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { compileDocument } from './.studio/dist/index.js';
-import { start, press, project, generated, readDesign, displayLines } from './preview.mjs';
+import { loadPlayer, displayLines } from './preview.mjs';
+
+const generated = process.env.EDGAR_GENERATED === '1';
+const dir = new URL(generated ? '../docs/generated/' : '../docs/mockups/', import.meta.url);
+const readDesign = file => readFileSync(new URL(file, dir), 'utf8');
+const { start, press, project } = await loadPlayer(fileURLToPath(new URL('bindings.json', dir)));
 
 const read = file => readFileSync(new URL('../docs/mockups/' + file, import.meta.url), 'utf8');
 const traces = JSON.parse(read('traces.json'));

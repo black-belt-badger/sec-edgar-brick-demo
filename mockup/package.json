@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "engines": { "node": ">=22.12" },
-  "scripts": { "test": "node --test test.mjs && EDGAR_GENERATED=1 node --test test.mjs" },
+  "scripts": { "test": "node --test test.mjs bindings.test.mjs && EDGAR_GENERATED=1 node --test test.mjs" },
   "dependencies": { "@tinyactors/scxmljs": "0.6.0" }
 }

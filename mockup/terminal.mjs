@@ -1,16 +1,16 @@
 import { emitKeypressEvents } from 'node:readline';
 import { stdin, stdout } from 'node:process';
-import { start, press, project, fitsPreview, displayLines, generated, readDesign } from './preview.mjs';
+import { loadPlayer, displayLines } from './preview.mjs';
 
-const mono = process.argv.includes('--mono') || Boolean(process.env.NO_COLOR);
-
-if (process.argv.includes('--help')) {
-  console.log('Usage: ./play [--generated] [--mono]    Use Haskell artifacts or suppress color');
-  if (generated) console.log(readDesign('guide.md').split('\n').slice(1).join('\n'));
-  else {
-    console.log('Offline EDGAR mockup    Up/Down select    Home/End jump    / find form');
-    console.log('Enter find first    Esc cancel or quit    q quit list    Ctrl+C exit');
-  }
+const [file, ...flags] = process.argv.slice(2);
+const mono = flags.includes('--mono') || Boolean(process.env.NO_COLOR);
+const player = await loadPlayer(file).catch(error => {
+  console.error(file + ': ' + error.message);
+  process.exit(1);
+});
+const { start, press, project, minimum, fitsPreview } = player;
+if (flags.includes('--check')) {
+  console.log('OK ' + file + ' (' + player.sceneCount + ' scenes, minimum ' + minimum.cols + 'x' + minimum.rows + ')');
   process.exit(0);
 }
 if (!stdin.isTTY || !stdout.isTTY || process.env.TERM === 'dumb') {
@@ -48,7 +48,7 @@ function draw(clear = false) {
     const { columns, rows } = stdout;
     const screen = project(session, columns, rows);
     const lines = screen ? displayLines(screen, mono) :
-      ['Resize to 40x10', 'Ctrl+C exits'].slice(0, rows).map(line => line.slice(0, columns));
+      ['Resize to ' + minimum.cols + 'x' + minimum.rows, 'Ctrl+C exits'].slice(0, rows).map(line => line.slice(0, columns));
     const top = 1 + Math.floor((rows - lines.length) / 2);
     const left = screen ? 1 + Math.floor((columns - screen.viewport.cols) / 2) : 1;
     const frame = lines.map((line, i) => '\x1b[' + (top + i) + ';' + left + 'H' + line).join('');
@@ -65,12 +65,12 @@ function onKey(text, key) {
   if (key.ctrl || (key.meta && key.name !== 'escape') || !fitsPreview(stdout.columns, stdout.rows)) return;
 
   const paste = pasting;
-  const event = text?.length === 1 && text >= ' ' && text <= '~' ? text :
+  const physical = text?.length === 1 && text >= ' ' && text <= '~' ? text :
     key.name === 'return' ? 'enter' : key.name;
-  if (!event || (paste && event.length !== 1)) return;
+  if (!physical || (paste && physical.length !== 1)) return;
   pending = pending.then(async () => {
-    if (closed || (paste && !session.activeStateIds().includes('find'))) return;
-    await press(session, event);
+    if (closed) return;
+    await press(session, physical, { paste });
     if (closed) return;
     if (session.status === 'done') return close();
     if (!scheduled) scheduled = setImmediate(() => { scheduled = undefined; draw(); });

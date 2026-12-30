@@ -8,10 +8,10 @@ generate() {
   stack exec runghc -- -Wall -Werror -i"$1" "$1/Generate.hs" "$tmp"
 }
 generate design
-for file in filings.tui.yaml filings.scxml guide.md; do
+for file in filings.tui.yaml filings.scxml guide.md bindings.json; do
   diff -u "docs/generated/$file" "$tmp/$file"
 done
-echo 'PASS all three outputs regenerate exactly'
+echo 'PASS all four outputs regenerate exactly'
 
 cp design/*.hs "$tmp/"
 sed -i "s|Literal '/'|Literal '?'|" "$tmp/Model.hs"
@@ -20,15 +20,14 @@ generate "$tmp"
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { compileDocument } from './.studio/dist/index.js';
-import { createSession } from '@tinyactors/scxmljs';
+import { loadPlayer } from './preview.mjs';
 const read = file => readFileSync(process.argv[2] + '/' + file, 'utf8');
 const frames = compileDocument(read('filings.tui.yaml')).screens;
-const chart = await createSession(read('filings.scxml'));
+const player = await loadPlayer(process.argv[2] + '/bindings.json');
+const chart = await player.start();
 try {
-  chart.start();
   for (const [key, state] of [['/', 'amendment'], ['?', 'editing'], ['/', 'editing']]) {
-    chart.send('char', key);
-    await chart.settled();
+    await player.press(chart, key);
     assert.equal(chart.activeStateIds().at(-1), state);
   }
   assert.equal(chart.snapshot().query, '/');
@@ -38,7 +37,7 @@ try {
   }
   assert.ok(read('guide.md').includes('| `?` | Open Find'));
 } finally { chart.dispose(); }
-console.log('PASS rebinding Find changes the board, live chart and manual together');
+console.log('PASS rebinding Find changes the board, chart, player bindings and manual together');
 JS
 )
 

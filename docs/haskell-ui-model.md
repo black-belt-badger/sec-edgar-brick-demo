@@ -32,8 +32,8 @@ On the last row, type `/10-k` and press Enter. The selection moves to
 the **first** 10-K, ending in `000017`. Open Find again, enter `q`,
 press Enter, resize, then press Esc. The draft disappears and the same
 filing remains selected. Compare with plain `./play`, the earlier
-hand-authored design. Both players run offline and use the same terminal
-driver. No EDGAR application code in Brick has been written.
+hand-authored design. Both bundles run offline through the
+[shared player](binding-manifest.md). No EDGAR application code in Brick has been written.
 
 ![The generated Find view preserves the 2025 10-K while marking the unsuccessful query.](generated/no-match.png)
 
@@ -49,7 +49,8 @@ monochrome test.
 | [Model.hs](../design/Model.hs) | Ordered example records, typed columns, labels, comparison pair, mode-specific bindings and color roles | The compact declaration to edit |
 | [Studio.hs](../design/Studio.hs) | Layout rules for this task, with field projections and key hints | [Studio YAML](generated/filings.tui.yaml) with eight examples and player templates |
 | [Interaction.hs](../design/Interaction.hs) | Command meanings, chart translation, first matches, explanations and examples | [SCXML](generated/filings.scxml) and [Markdown guide](generated/guide.md) |
-| [Generate.hs](../design/Generate.hs) | Schema coverage and fixture validation, then the three writers | Reproducible files that can be reviewed and played without GHC |
+| [Bindings.hs](../design/Bindings.hs) and [Manifest.hs](../design/Manifest.hs) | Physical keys, paste, view priority and slot mappings | [Binding manifest](generated/bindings.json) |
+| [Generate.hs](../design/Generate.hs) | Schema coverage and fixture validation, then the four writers | Reproducible files that can be reviewed and played without GHC |
 
 Here is the useful distinction. A **single source of truth** means each
 decision has one owner. It does not imply one enormous record. The model
@@ -60,15 +61,15 @@ is edited to rebind it.
 
 The original `docs/mockups` directory remains an independent control.
 The generator reads **none** of those illustrations or transitions. It
-also never reads the expected traces. The terminal adapter still owns
-key decoding, paste handling, fitting a viewport, live value substitution
-and restoring the terminal. The YAML `player` map is our adapter convention.
+also never reads the expected traces. The shared player decodes terminal keys,
+applies the manifest's paste and layout rules, fills slots and restores
+the terminal. The YAML `player` map holds reusable fragments.
 The standard Studio board by itself does not execute SCXML.
 
 ### Three experiments that changed the recommendation
 
-1. **One edit, three results.** In a temporary copy, rebind Begin from
-   `/` to `?`. The rendered hints and guide change. In the actual SCXML
+1. **One edit, four results.** In a temporary copy, rebind Begin from
+   `/` to `?`. The hints, manifest and guide change. In the actual SCXML
    interpreter `/` no longer opens Find, `?` does, and `/` still types a
    slash inside the field. This tests coupling across interpreters.
 2. **Compile-time rejection.** Put `Quit` into the Find bindings.
@@ -216,7 +217,7 @@ bash mockup/terminal-test.sh --generated
 bash mockup/terminal-test.sh --generated --mono
 ```
 
-Regeneration produces three text files. The illustration is a separate
+Regeneration produces four text files. The illustration is a separate
 review snapshot. To refresh it with TUI Studio and the Linux rasterizer,
 
 ```sh

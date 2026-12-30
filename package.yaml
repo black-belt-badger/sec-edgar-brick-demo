@@ -25,9 +25,13 @@ extra-source-files:
   - docs/generated/filings.scxml
   - docs/generated/filings.tui.yaml
   - docs/generated/guide.md
+  - docs/generated/bindings.json
+  - docs/binding-manifest.md
   - docs/generated/no-match.png
   - design/Domain.hs
   - design/Generate.hs
+  - design/Bindings.hs
+  - design/Manifest.hs
   - design/Interaction.hs
   - design/Model.hs
   - design/Studio.hs
@@ -41,6 +45,8 @@ extra-source-files:
   - docs/mockups/README.md
   - docs/mockups/filings.salt
   - docs/mockups/filings.scxml
+  - docs/mockups/bindings.json
+  - docs/mockups/guide.md
   - docs/mockups/filings.tui.yaml
   - docs/mockups/mono/find.yaml
   - docs/mockups/no-match.png
@@ -54,6 +60,8 @@ extra-source-files:
   - mockup/preview.mjs
   - mockup/terminal.mjs
   - mockup/test.mjs
+  - mockup/bindings.test.mjs
+  - mockup/check-shared.sh
   - mockup/terminal-test.sh
   - package.yaml
   - stack.yaml

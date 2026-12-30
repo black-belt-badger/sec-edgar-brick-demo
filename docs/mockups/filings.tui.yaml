@@ -93,7 +93,8 @@ states:
               content:
                 - *labels
                 - list: {selected_index: 1, cursor: "> ", items: *rows}
-            - type: pane
+            - &originalComparison
+              type: pane
               flex: 1
               id: comparison
               title: " Annual report   /   Period ended 2025-09-30 "
@@ -223,7 +224,7 @@ states:
 # Player-only compositions. Studio ignores this extra top-level mapping.
 # The wide layout reuses the list. Compact cards keep the full accession.
 player:
-  amendmentComparison:
+  amendmentComparison: &amendmentComparison
     title: " Amendment   /   Period ended 2025-09-30 "
     content:
       - text: "[bold]Selected   10-K/A[/bold]                     Filed 2025-12-03"
@@ -235,6 +236,7 @@ player:
       - text: "Primary    annual-2025.htm"
       - text: " "
       - text: "The sample does not say what changed."
+  comparisons: {original: *originalComparison, amendment: *amendmentComparison}
   compact:
     original: *compactOriginal
     amendment:
@@ -277,6 +279,7 @@ player:
       - *compactKeys
       - *compactQuit
   compactFind:
+    - {spacer: true}
     - text: "[bold]Find first exact form[/bold]"
     - input: {label: Form, width: 24, focused: true}
     - id: hint

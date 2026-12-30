@@ -1,8 +1,35 @@
 #!/usr/bin/env bash
-set -eu
-cd "$(dirname "$0")"
-if [[ ! -f mockup/.studio/dist/index.js || ! -d mockup/node_modules/@tinyactors/scxmljs ]]; then
+set -euo pipefail
+root=$(cd "$(dirname "$0")" && pwd)
+file="$root/docs/generated/bindings.json"
+if [[ -f "$root/docs/mockups/bindings.json" ]]; then file="$root/docs/mockups/bindings.json"; fi
+help=false
+options=()
+while (($#)); do
+  case "$1" in
+    --manifest)
+      if (($# < 2)) || [[ "$2" == -* || -z "$2" ]]; then
+        echo 'Supply a path after --manifest.' >&2
+        exit 2
+      fi
+      file=$2
+      shift ;;
+    --generated) file="$root/docs/generated/bindings.json" ;;
+    --mono|--check) options+=("$1") ;;
+    --help|-h) help=true ;;
+    *) echo "Unknown option: $1. Use ./play --help." >&2; exit 2 ;;
+  esac
+  shift
+done
+if "$help"; then
+  echo 'Usage: ./play [--generated | --manifest FILE] [--mono] [--check]'
+  echo 'Use --check to validate a trusted local bundle without opening the terminal.'
+  echo
+  cat "$(dirname -- "$file")/guide.md"
+  exit 0
+fi
+if [[ ! -f "$root/mockup/.studio/dist/index.js" || ! -d "$root/mockup/node_modules/@tinyactors/scxmljs" ]]; then
   echo 'Run bash mockup/setup.sh from the repository root once, then ./play.' >&2
   exit 1
 fi
-exec node mockup/terminal.mjs "$@"
+exec node "$root/mockup/terminal.mjs" "$file" "${options[@]}"

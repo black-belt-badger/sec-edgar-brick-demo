@@ -18,12 +18,19 @@ bash mockup/setup.sh    # once per checkout
 ./play --generated      # Haskell-derived screens, behavior and help
 ./play --generated --mono
 ./play                  # original hand-authored comparison
+./play --generated --check
+# If both checkouts are siblings, the same installation can play the chat
+./play --manifest ../ollama-brick-demo/docs/generated/bindings.json
 ```
 
 The [generated guide](docs/generated/guide.md) is available from
 `./play --generated --help`. The outputs are checked in. You only need
 GHC to change and regenerate them. Setup installs the pinned interpreter
 inside `mockup/` and builds TUI Studio there.
+
+The [binding manifest](docs/binding-manifest.md) is the fourth generated
+file. It tells the shared player how to route keys and fill layouts for
+each active chart state. Both demos run with the same JavaScript.
 
 Start at **132 columns × 15 rows** or larger for side-by-side comparison.
 Try **Down** to select the original annual report. Type **`/q`** and press
@@ -65,7 +72,7 @@ filings or save a real library.
 
 [How much interface can we derive from Haskell?](docs/haskell-ui-model.md)
 tests a [compact Haskell description](design/Model.hs) that generates
-Studio YAML, SCXML and a user guide. It also examines the real SEC API’s
+Studio YAML, SCXML, a user guide and bindings. It also examines the real SEC API’s
 opaque types, the limits of generic programming and a path to Brick.
 
 [Color that helps a reader find the right filing](docs/color-in-the-terminal.md)

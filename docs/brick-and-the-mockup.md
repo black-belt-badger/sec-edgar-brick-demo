@@ -1,7 +1,7 @@
 # From a playable specification to Brick
 
 **Follow-up.** [The Haskell experiment](haskell-ui-model.md) keeps this
-original player as a control. Run `./play --generated` to compare the
+original board and chart as a control. Run `./play --generated` to compare the
 generated board, chart and [color roles](color-in-the-terminal.md).
 
 **Research and decision · 30 December 2026 · [Issue #5](https://github.com/black-belt-badger/sec-edgar-brick-demo/issues/5)**
@@ -20,8 +20,8 @@ identity. A screenshot alone can hide a failure in any of the last four.
 Use [TUI Studio](https://github.com/marcus/tui-studio/tree/001147d099c9cede141bc9468d344c679a4ffe71)
 for cells, [SCXML](https://www.w3.org/TR/scxml/) for input behavior and
 [JSON examples](mockups/traces.json) for independent expectations.
-A small, project-specific [adapter](../mockup/preview.mjs) makes the two
-specifications playable. Keep this design lab optional and separate from
+The [binding manifest](binding-manifest.md) tells the [shared player](../mockup/preview.mjs)
+how to connect the two specifications. Keep this design lab optional and separate from
 the Haskell executable. No network, SEC data, browser or server is needed
 during play.
 
@@ -33,7 +33,7 @@ during play.
 | [Trace and frame tests](../mockup/test.mjs) | The same key sequences check state, text, selected record and available actions | Independent expected values including missing information |
 
 The Studio board has its own navigation. A statechart has no intrinsic
-screen. The adapter supplies the link. A second handwritten screen in a
+screen. The manifest supplies the link. A second handwritten screen in a
 different TUI library would make edits to the YAML invisible to the player.
 A full compiler from either language would commit us to a much larger
 compatibility problem before testing the interaction.
