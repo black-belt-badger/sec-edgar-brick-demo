@@ -362,3 +362,19 @@ terminal suite and `node mockup/brick-traces.mjs`. All six filing scenarios
 passed at three sizes in color and monochrome. Both attached signals also
 passed through `./play --generated` and the installed `--browse` executable
 with the expected exit status and restored tmux pane.
+
+## Suspend and resume
+
+Select the annual filing and enter `8-` in Find. The same
+scenario runs against the generated player and the native executable. Ctrl+Z
+returns the tty to the shell. Resize there and run `fg`. Repeat with an
+external SIGTSTP. The 40- and 80-column frames retain the draft and accession\nending in `000017`. Paste `!k` to finish the filtered draft as `8-k`, then\nEnter selects the 8-K ending in `000016`.
+
+The kit owns the tty, stop status, paste mode and redraw checks. The demo owns
+the session assertions in `mockup/terminal-test.sh`. Its native comparison
+suite calls the same scenario. [Shared job-control contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/7b3c00b8926af0d9991aa49134db56ebab50f79b/README.md#suspending-a-foreground-job-and-resuming-it)
+
+Verified with `bash ci/verify.sh`, `npm --prefix mockup test`, the generated
+terminal suite and `node mockup/brick-traces.mjs`. All six filing scenarios
+passed on Brick at three sizes in color and monochrome. The peer installation
+also ran this demo's generated terminal scenario in monochrome.

@@ -1,11 +1,15 @@
 // Exercise the installed Brick executable and the generated reference with the same keys.
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createBrickRunner } from '@black-belt-badger/tui-mockup-kit/testing/brick';
 
 const root = new URL('../', import.meta.url);
 const traces = JSON.parse(readFileSync(new URL('docs/mockups/traces.json', root)));
+execFileSync('stack', ['exec', '--', 'bash', 'mockup/terminal-test.sh', '--suspend-runner', 'sec-edgar-brick-demo', '--browse'],
+  { cwd: root, stdio: 'inherit' });
+
 const runBrick = await createBrickRunner({
   root: fileURLToPath(root), executable: 'sec-edgar-brick-demo', args: ['--browse'],
 });

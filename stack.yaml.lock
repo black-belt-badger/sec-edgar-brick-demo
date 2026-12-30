@@ -5,29 +5,29 @@
 
 packages:
 - completed:
-    commit: b77d4a4c2db93de774e3359473cc75c32cf9a2a8
+    commit: 7b3c00b8926af0d9991aa49134db56ebab50f79b
     git: https://github.com/black-belt-badger/tui-mockup-kit.git
     name: tui-mockup-kit
     pantry-tree:
-      sha256: 5dbd548385cb0111514b611e717dcb149118b103b6a4a84b23a715225bf435de
+      sha256: a304d2d546482065388c832ee3f583a921dbfd7d5268256ee4fbf39f6d931f09
       size: 2402
     subdir: .
     version: 0.1.3.0
   original:
-    commit: b77d4a4c2db93de774e3359473cc75c32cf9a2a8
+    commit: 7b3c00b8926af0d9991aa49134db56ebab50f79b
     git: https://github.com/black-belt-badger/tui-mockup-kit.git
     subdir: .
 - completed:
-    commit: b77d4a4c2db93de774e3359473cc75c32cf9a2a8
+    commit: 7b3c00b8926af0d9991aa49134db56ebab50f79b
     git: https://github.com/black-belt-badger/tui-mockup-kit.git
     name: tui-mockup-kit-brick
     pantry-tree:
-      sha256: 82f4e54bc72992d132dd12037c588f4c3f82e04ac141aef9fb9a39778f0d7a84
+      sha256: 8966723959eab26785a4022f107583482af5d30edde3bee802181541ca0669ba
       size: 488
     subdir: brick
     version: 0.1.1.0
   original:
-    commit: b77d4a4c2db93de774e3359473cc75c32cf9a2a8
+    commit: 7b3c00b8926af0d9991aa49134db56ebab50f79b
     git: https://github.com/black-belt-badger/tui-mockup-kit.git
     subdir: brick
 snapshots:

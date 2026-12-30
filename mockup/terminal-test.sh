@@ -4,10 +4,38 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 helper=mockup/node_modules/@black-belt-badger/tui-mockup-kit/test/tmux.sh
 if [[ ! -f $helper ]]; then echo 'Run bash mockup/setup.sh first.' >&2; exit 1; fi
-bash "$(dirname "$helper")/player-startup.sh"
-bash "$(dirname "$helper")/player-runtime.sh"
 source "$helper"
 terminal_test_init
+
+check_suspend() {
+  start_terminal find 80 16 --job-control "$@"
+  terminal_wait_for 'Esc quit'
+  send_keys Down / 8 -
+  terminal_wait_for '8-│' '0000000099-25-000017'
+  for trigger in key signal; do
+    terminal_suspend "$trigger"
+    if [[ $trigger == key ]]; then resize_preview 40 10; else resize_preview 80 16; fi
+    terminal_foreground
+    terminal_wait_for '8-│' '0000000099-25-000017' 'Esc cancel'
+    terminal_check_takeover
+  done
+  paste_text '!k'
+  terminal_wait_for '8-k│'
+  send_keys Enter
+  terminal_wait_for '0000000099-25-000016' 'Esc quit'
+  send_keys q
+  terminal_wait_for_exit 0
+  echo 'PASS Find draft and selected filing survive both stops and the search still submits'
+}
+
+if [[ ${1:-} == --suspend-runner ]]; then
+  shift
+  check_suspend "$@"
+  exit 0
+fi
+bash "$(dirname "$helper")/player-startup.sh"
+bash "$(dirname "$helper")/player-runtime.sh"
+check_suspend ./play "$@"
 
 start_player test 39 10 "$@"
 terminal_wait_for 'Resize to 40x10' 'Ctrl+C exits'
