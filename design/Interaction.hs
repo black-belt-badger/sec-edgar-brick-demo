@@ -1,5 +1,5 @@
 {-# LANGUAGE GADTs #-}
-module Interaction (chart, manual, keyName, eventName, hint, rowBindings) where
+module Interaction (chart, manual, keyName, eventName, hint, rowBindings, firstMatches) where
 
 import TUI.Mockup.Binding (keyLabel, physicalName)
 import qualified TUI.Mockup.Guide as Guide

@@ -1,5 +1,6 @@
 {-# LANGUAGE GADTs, ScopedTypeVariables, TypeApplications #-}
-module Studio (board, fieldName, listTitle) where
+module Studio (board, fieldName, listTitle, columnLine, counter, formTitle, formExamples,
+               reference, report, comparisonTitle, value, keys) where
 
 import Data.List (intercalate)
 import Data.Proxy (Proxy)

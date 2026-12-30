@@ -58,6 +58,7 @@ extra-source-files:
   - mockup/package-lock.json
   - mockup/setup.sh
   - mockup/test.mjs
+  - mockup/brick-traces.mjs
   - mockup/check-shared.sh
   - mockup/terminal-test.sh
   - Makefile
@@ -67,15 +68,32 @@ extra-source-files:
   - ci/verify.sh
 executables:
   sec-edgar-brick-demo:
-    source-dirs: app
+    source-dirs: [app, design]
+    other-modules: [Browser, FilingApp, Model, Domain, Interaction, Studio]
     main: Main.hs
-    ghc-options: -Wall -Wcompat
+    ghc-options: -Wall -Wcompat -threaded
     dependencies:
       - base >= 4.20 && < 4.21
+      - brick
+      - vty
+      - bytestring
+      - tui-mockup-kit == 0.1.2.0
   sec-edgar-brick-demo-generate:
     source-dirs: design
     main: Generate.hs
     ghc-options: -Wall -Wcompat
     dependencies:
       - base >= 4.20 && < 4.21
+      - tui-mockup-kit == 0.1.2.0
+
+tests:
+  filing-traces:
+    source-dirs: [test, app, design]
+    main: Traces.hs
+    other-modules: [Browser, Model, Domain, Interaction]
+    ghc-options: -Wall -Wcompat
+    dependencies:
+      - base >= 4.20 && < 4.21
+      - aeson
+      - containers
       - tui-mockup-kit == 0.1.2.0

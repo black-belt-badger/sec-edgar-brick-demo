@@ -3,17 +3,37 @@
 Build the demo and regenerate its four design artifacts with `make build`. The generator and terminal player use the same pinned revision of [tui-mockup-kit](https://github.com/black-belt-badger/tui-mockup-kit). Each demo owns its Haskell design and acceptance tests. Playback uses the checked-in bundle.
 The [shared generator comparison](https://github.com/black-belt-badger/tui-mockup-kit/blob/ab6fd38219fd9ff272871708d57ed805bea7ee96/README.md#comparison-at-extraction) records which Studio and SCXML rules the kit owns. Filing comparisons, Find and selection history live in this demo.
 
-This standalone project is reserved for a future tutorial on how to follow an offline filing from the list to its details.
-The Haskell starter prints a short introduction and usage. It has no interactive screen,
-service connection, credentials or sibling checkout requirements.
+## Browse filings in Brick
 
-Use the [existing filing browser and plain summary](https://github.com/black-belt-badger/sec-edgar-demo)
-for the current release. This project has no scheduled release.
+From the repository root, run the native walkthrough in a terminal:
+
+```sh
+stack build
+stack exec sec-edgar-brick-demo -- --browse
+```
+
+Select a filing with ↑ or ↓. Type `/8-k` and press Enter to find the current report.
+Its primary document is marked unavailable. Type `/q` and press Enter to see a
+miss, then press Esc to return to the same filing. In Browse, q quits. Ctrl+C
+exits from either mode. Set `NO_COLOR=1` for monochrome. The four filings are
+synthetic and the executable runs offline.
+
+The [generated mockup](docs/binding-manifest.md#pre-brick-baseline) is the
+behavioral reference. The native app uses the same [filings and typed key
+bindings](design/Model.hs), first-match ordering, field formatters and hints.
+The [pure handler](app/Browser.hs) applies a command to the selected filing
+and Find draft. The [Brick adapter](app/FilingApp.hs) translates Vty events
+and draws a single record, list and detail, or side-by-side comparison at
+the reference sizes. Brick owns widget borders, spacing and terminal color
+conversion. The SCXML, YAML, bindings and guide remain independently playable.
+
+The [existing filing browser and plain summary](https://github.com/black-belt-badger/sec-edgar-demo)
+run separately.
 
 ## Play the mockup
 
 The optional terminal prototype uses four synthetic filings. It runs
-independently of the Haskell starter. First setup needs Git, Node.js 22.12+
+independently of the native executable. First setup needs Git, Node.js 22.12+
 with npm and network access to fetch the pinned tools. Play is offline.
 
 ```sh
@@ -102,20 +122,23 @@ the gallery, five demo trials and eight extension compatibility checks.
 explores generating controls and entire screens with GADTs, then choosing
 among them deterministically as result size and available space change.
 
-## Run the Haskell starter
+## Verify the Brick slice
 
 Use Stack 3.11.1 with LTS 24.67 and GHC 9.10.3. The first build may download
-the toolchain. The executable runs offline.
+the toolchain. With no arguments or with `--help`, the executable prints usage.
 
 ```sh
-stack build
-stack exec sec-edgar-brick-demo -- --help
-bash ci/verify.sh
+bash ci/verify.sh               # build, regenerate, check CLI, run pure traces, package
+bash mockup/setup.sh            # once, for the generated reference player
+node mockup/brick-traces.mjs    # requires tmux on PATH
 ```
 
-The check runs the installed executable from an empty directory, compares the
-default and help output, checks rejection of an unknown argument and builds
-a source distribution. Edit `package.yaml` and commit the regenerated Cabal
-file and Stack lock alongside it.
+Both tests read the [six archived scenarios](docs/mockups/traces.json).
+`stack test` checks the native state, the selected filing and the draft after
+each key. The [terminal comparison](mockup/brick-traces.mjs) drives the
+installed executable with tmux and sends the same keys to the generated
+player. It checks the visible accession, focus, draft, miss feedback and
+exit at 40×10, 80×16 and 132×15. Run `npm --prefix mockup test` for the
+mockup’s own contract and snapshot tests.
 
 [Setup and terminal playback ownership](docs/binding-manifest.md#ownership-of-setup-and-terminal-playback) covers the shared launcher, local defaults and cross-demo test command.
