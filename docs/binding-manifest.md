@@ -868,7 +868,7 @@ with `NO_COLOR=1` (36 comparisons with `node mockup/brick-traces.mjs`).
 
 ## PTY disconnect with SIGINT already blocked
 
-Stack and npm pin `tui-mockup-kit` to `5124f1599d682b499b60bd89be515a7800a1e6c0`. On Linux
+For this check Stack and npm pinned `tui-mockup-kit` to `5124f1599d682b499b60bd89be515a7800a1e6c0`. On Linux
 6.12.122 with GHC 9.10.3, the PTY supervisor entered Find (`--browse`, then `/`)
 at 132×20. GNU `env` blocked SIGINT and SIGUSR2 before exec. We ran each
 combination of close order (stdin first or stdout first), controlling endpoint
@@ -898,3 +898,40 @@ Haskell tests and built the source distribution. `npm --prefix mockup test`
 and `bash mockup/terminal-test.sh --generated` passed. `node mockup/brick-traces.mjs`
 compared Brick with the generated player. All six filing scenarios passed at 40×10, 80×16 and 132×15 in color and
 with `NO_COLOR=1` (36 Brick-to-player comparisons).
+
+## PTY disconnect with SIGINT already blocked and pending
+
+Stack and npm pin `tui-mockup-kit` to `bb53283f4f7866db499c0d52a70e805552b1f91b`.
+On Linux 6.12.122 with GHC 9.10.3, the launcher blocked SIGINT and SIGUSR2,
+sent one SIGINT to its own PID, and exec'd the demo. The supervisor entered
+Find (`--browse`, then `/`) at 132×20. With the installed executable live,
+the SIGINT bit was set in both `SigBlk` and `ShdPnd` before the first close.
+
+The supervisor closed stdin first or stdout first, with either PTY controlling
+and SIGHUP initially blocked or unblocked. Each of the eight combinations ran
+20 times. The parent recorded 160 normal exits with status 129 for the installed
+executable. A second set of 160 trials wrapped the demo’s `Main.main` in the
+kit’s native one-shot SIGHUP fixture, closed the second PTY during caller
+cleanup, and also exited normally with 129 in every case.
+[PTY supervisor](https://github.com/black-belt-badger/tui-mockup-kit/blob/bb53283f4f7866db499c0d52a70e805552b1f91b/test/terminal-loss.rb) · [Caller fixture](https://github.com/black-belt-badger/tui-mockup-kit/blob/bb53283f4f7866db499c0d52a70e805552b1f91b/brick/test/PasteProbe.hs)
+
+The caller sampled its complete signal mask and pending SIGINT before
+waiting at each checkpoint for the supervisor’s acknowledgement. All 800 samples matched.
+
+| Checkpoint | SIGHUP initially unblocked | SIGHUP initially blocked | SIGINT |
+|---|---:|---:|---|
+| Before takeover | `0x802` | `0x803` | Pending |
+| Caller cleanup after first close | `0x802` | `0x803` | Pending |
+| Second master closed | `0x802` | `0x803` | Pending |
+| Caller enables SIGHUP delivery | `0x802` | `0x802` | Pending |
+| Callback completed | `0x802` | `0x803` | Pending |
+
+The caller temporarily cleared only the SIGHUP mask bit to allow delivery.
+SIGINT remained blocked and pending even after the callback completed.
+
+`bash ci/verify.sh` regenerated the layout, SCXML, bindings and guide
+byte-for-byte, ran the Haskell tests and built the source distribution.
+`npm --prefix mockup test` and `bash mockup/terminal-test.sh --generated` passed.
+The Brick comparisons used the generated player in color and with `NO_COLOR=1`.
+All six filing scenarios passed at 40×10, 80×16 and 132×15 (36 comparisons with
+`node mockup/brick-traces.mjs`).
