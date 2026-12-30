@@ -808,7 +808,7 @@ with `NO_COLOR=1` (36 Brick-to-reference comparisons with `node mockup/brick-tra
 
 ## One-shot native SIGHUP on PTY disconnect
 
-Stack and npm pin `tui-mockup-kit` to `d833140002bd1d6b8a1c7da39e7edf438b28a168`. On Linux 6.12.122
+For this check Stack and npm pinned `tui-mockup-kit` to `d833140002bd1d6b8a1c7da39e7edf438b28a168`. On Linux 6.12.122
 the supervisor drove Find (`--browse`, then `/`) at 132×20 with separate input and
 output PTYs. A temporary threaded executable ran the demo’s `Main.main`
 inside the kit’s `observeNativeInfoOnceCaller` so Brick inherited the native
@@ -836,5 +836,32 @@ the actual child wait status in both sets of runs. [PTY assertions](https://gith
 `bash ci/verify.sh` regenerated the layout, SCXML, binding manifest and user
 guide byte-for-byte, passed the Haskell tests and built the source distribution.
 `npm --prefix mockup test` and `bash mockup/terminal-test.sh --generated` passed.
+All six filing scenarios passed at 40×10, 80×16 and 132×15 in color and
+with `NO_COLOR=1` (36 comparisons with `node mockup/brick-traces.mjs`).
+
+## Caller mask at PTY disconnect
+
+Stack and npm pin `tui-mockup-kit` to `876786822792e3c78f12333573c7dbf2f30b1445`. The supervisor drove
+Find (`--browse`, then `/`) at 132×20 on separate input and output PTYs.
+For the caller tests, a temporary threaded executable ran the demo’s `Main.main`
+inside the pinned kit’s native one-shot SIGHUP fixture. At each checkpoint the
+caller reported its full thread mask before waiting for acknowledgement.
+[Caller fixture](https://github.com/black-belt-badger/tui-mockup-kit/blob/876786822792e3c78f12333573c7dbf2f30b1445/brick/test/PasteProbe.hs) · [PTY assertions](https://github.com/black-belt-badger/tui-mockup-kit/blob/876786822792e3c78f12333573c7dbf2f30b1445/test/terminal-loss.rb)
+
+| Check | Result on Linux 6.12.122 |
+|---|---|
+| Installed executable, stdin-first and stdout-first, either endpoint controlling | 80/80 normal exits with status 129 |
+| Caller-installed one-shot handler, both orders and controlling endpoints, HUP initially blocked or unblocked | 160/160 normal exits with status 129 |
+| Second unblocked SIGHUP after the one-shot reset | 80/80 children terminated by SIGHUP with exactly one callback recorded |
+
+Each combination ran 20 times. When the controlling master closed first, the
+restored callback reported `SI_USER` for the supervisor’s fresh HUP. When it
+closed second, the callback reported `SI_KERNEL` for the physical hangup.
+Both SIGUSR1 and SIGTERM were blocked in the callback, and its disposition
+had already reset to `SIG_DFL`. [Native callback checks](https://github.com/black-belt-badger/tui-mockup-kit/blob/876786822792e3c78f12333573c7dbf2f30b1445/brick/test/hup-action-mask.c)
+
+`bash ci/verify.sh` regenerated the TUI Studio layout, SCXML, binding manifest
+and user guide byte-for-byte, passed the Haskell tests and built the source
+distribution. `npm --prefix mockup test` and `bash mockup/terminal-test.sh --generated` passed.
 All six filing scenarios passed at 40×10, 80×16 and 132×15 in color and
 with `NO_COLOR=1` (36 comparisons with `node mockup/brick-traces.mjs`).
