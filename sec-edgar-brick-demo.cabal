@@ -37,6 +37,7 @@ extra-source-files:
     docs/generated/guide.md
     docs/generated/bindings.json
     docs/binding-manifest.md
+    docs/build-verification-handoff.md
     docs/generated/no-match.png
     design/Domain.hs
     design/Generate.hs

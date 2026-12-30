@@ -52,6 +52,7 @@ See the [screen examples](docs/mockups/README.md) and the
 [design decision and test instructions](docs/brick-and-the-mockup.md).
 
 ## Design research
+[Build and verification handoff](docs/build-verification-handoff.md) compares both demos with Common tooling issues #48 and #49, including the current checks and their acceptance gaps.
 
 [How much of two terminal mockups can we share?](docs/shared-mockups/README.md)
 compares the EDGAR and Ollama generators. A reproducible experiment measures
