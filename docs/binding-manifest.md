@@ -576,7 +576,7 @@ for all six filing scenarios at 40×10, 80×16 and 132×15 (36 comparisons).
 
 ## Caller-installed SIGHUP handler
 
-Stack and npm pin `tui-mockup-kit` at `bd38204140ed5aed6ef30bae5689ca4ecffbab18`.
+The custom-handler tests used `tui-mockup-kit` at `bd38204140ed5aed6ef30bae5689ca4ecffbab18`.
 On Linux 6.12.122, the PTY supervisor drove `sec-edgar-brick-demo --browse`
 to Find (`Esc cancel`) before disconnecting separate 132×20 input and output PTYs.
 
@@ -608,3 +608,36 @@ guide byte-for-byte, passed the Haskell tests and built the source distribution.
 `node mockup/brick-traces.mjs` and its `NO_COLOR=1` run compared
 all six filing scenarios at 40×10, 80×16 and 132×15 with
 the generated reference. All 36 comparisons passed.
+
+## One-shot SIGHUP on disconnect
+
+Stack and npm pin `tui-mockup-kit` at `7e747c9a40747e1bc1033530d033c5aec3db9cb0`.
+On Linux 6.12.122, the supervisor drove `sec-edgar-brick-demo --browse` to
+Find (`Esc cancel`) on separate 132×20 input and output PTYs. A temporary threaded
+test build called `observeCustomCaller CatchOnce Demo.main` in-process so the
+Haskell handler was installed before the demo took over the terminal. GNU
+`env` set the starting signal mask. The parent checked the callback marker,
+the kernel disposition and the child's wait status independently.
+[Pinned caller fixture](https://github.com/black-belt-badger/tui-mockup-kit/blob/7e747c9a40747e1bc1033530d033c5aec3db9cb0/brick/test/PasteProbe.hs) · [PTY assertions](https://github.com/black-belt-badger/tui-mockup-kit/blob/7e747c9a40747e1bc1033530d033c5aec3db9cb0/test/terminal-loss.rb)
+
+| First master closed | Signal that fired the caller's handler | One callback and normal exit 129 |
+|---|---|---:|
+| Controlling PTY | Brick consumed the kernel HUP. A fresh HUP in caller cleanup fired the restored handler. | 80/80 |
+| Other PTY | Closing the controlling master during caller cleanup supplied the kernel HUP. With HUP blocked it stayed pending until the caller unblocked it. | 80/80 |
+
+Each row covers both choices of controlling terminal and both starting HUP
+masks, repeated 20 times. After the callback, the supervisor confirmed the
+default SIGHUP disposition, the original mask and no pending HUP. All 160
+children exited normally with code 129 within the eight-second wait deadline.
+
+In 80 separate controls, a second unblocked HUP after the callback terminated
+the child by SIGHUP. The parent saw exactly one callback marker in each case.
+The stock executable, run with its ordinary signal policy, also exited
+normally with 129 in all 80 back-to-back disconnects.
+
+`bash ci/verify.sh` regenerated the layout, SCXML, binding manifest and user
+guide byte-for-byte, passed the Haskell tests and built the source distribution.
+`npm --prefix mockup test` and `bash mockup/terminal-test.sh --generated` passed.
+The six filing scenarios passed at 40×10, 80×16 and 132×15 in color and with
+`NO_COLOR=1` (36 comparisons against the generated reference using
+`node mockup/brick-traces.mjs`).
