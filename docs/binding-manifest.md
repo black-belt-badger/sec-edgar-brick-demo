@@ -679,7 +679,7 @@ using `node mockup/brick-traces.mjs`).
 
 ## CatchInfoOnce on terminal disconnect
 
-Stack and npm pin `tui-mockup-kit` at `0dd068915dc6d319e62dbfd3889754a925ba9733`.
+The CatchInfoOnce tests used `tui-mockup-kit` at `0dd068915dc6d319e62dbfd3889754a925ba9733`.
 On Linux 6.12.122 the supervisor opened Find (`Esc cancel`) through `sec-edgar-brick-demo --browse` on separate
 132×20 PTYs. A temporary threaded build installed the kit's `CatchInfoOnce`
 fixture around the demo's `Main.main`. Each child recorded one callback. The
@@ -702,6 +702,39 @@ a second unblocked HUP terminated the child by signal with just one payload
 on record. The stock executable also exited normally with 129 in all 80
 back-to-back disconnects under its ordinary signal policy.
 [Caller fixture](https://github.com/black-belt-badger/tui-mockup-kit/blob/0dd068915dc6d319e62dbfd3889754a925ba9733/brick/test/PasteProbe.hs) · [PTY assertions](https://github.com/black-belt-badger/tui-mockup-kit/blob/0dd068915dc6d319e62dbfd3889754a925ba9733/test/terminal-loss.rb)
+
+`bash ci/verify.sh` regenerated the layout, SCXML, binding manifest and user
+guide byte-for-byte, passed the Haskell tests and built the source distribution.
+`npm --prefix mockup test` and `bash mockup/terminal-test.sh --generated` passed.
+All six filing scenarios passed at 40×10, 80×16 and 132×15
+in color and with `NO_COLOR=1` (36 comparisons against the generated reference
+using `node mockup/brick-traces.mjs`).
+
+## SIGHUP handler and effective action mask
+
+Stack and npm pin `tui-mockup-kit` at `9bc544965deffc816a11a2b93d86343e67011984`.
+On Linux 6.12.122, the PTY supervisor drove `sec-edgar-brick-demo --browse` to Find (`Esc cancel`) on separate 132×20 PTYs.
+A temporary threaded build wrapped the demo's `Main.main` in the kit's
+`observeMaskedCaller` fixture. It installed a Haskell `Catch` callback with
+`Just {SIGUSR1, SIGTERM}` as the requested action mask.
+
+The effective native `sa_mask` was empty immediately after installation.
+The pinned `unix-2.8.7.0` implementation ignores the mask argument. The
+read-only `sigaction` probe compared every member of that effective mask
+before takeover, on entry to caller cleanup and after callback delivery.
+Four additional syscall traces confirmed the empty mask in both close orders
+with either terminal controlling. The supervisor independently checked the
+caller thread's blocked-signal mask, including an unrelated blocked SIGUSR2.
+[Caller fixture](https://github.com/black-belt-badger/tui-mockup-kit/blob/9bc544965deffc816a11a2b93d86343e67011984/brick/test/PasteProbe.hs) · [Native mask probe](https://github.com/black-belt-badger/tui-mockup-kit/blob/9bc544965deffc816a11a2b93d86343e67011984/brick/test/hup-action-mask.c) · [Versioned unix source](https://hackage-content.haskell.org/package/unix-2.8.7.0/src/System/Posix/Signals.hsc)
+
+| First master closed | Delivery to the restored caller | Normal exit 129 |
+|---|---|---:|
+| Controlling PTY | Brick consumed the kernel HUP. A fresh supervisor-sent HUP invoked the original callback. | 80/80 |
+| Other PTY | Closing the controlling master during caller cleanup delivered the kernel HUP to the callback. With HUP blocked, delivery waited for the caller to unblock it. | 80/80 |
+
+Each row covers both controlling endpoints and both initial HUP masks,
+repeated 20 times. The stock executable also exited normally with 129 in
+all 80 back-to-back disconnects under its ordinary signal policy.
 
 `bash ci/verify.sh` regenerated the layout, SCXML, binding manifest and user
 guide byte-for-byte, passed the Haskell tests and built the source distribution.
