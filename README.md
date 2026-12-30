@@ -15,6 +15,11 @@ sizes and proposes a single-list preview. The [field test](docs/filing-field-tes
 uses synthetic filings to check whether readers can distinguish an original
 from an amendment and hand over the right reference.
 
+[Mockup languages for display and input](docs/mockup-languages.md) compares
+terminal and GUI notations. The [worked example](docs/mockups/README.md)
+shows the same filing at three widths and replays how a key changes meaning
+when a field has focus. The design tools are optional and separate from Stack.
+
 ## Run locally
 
 Use Stack 3.11.1 with LTS 24.67 and GHC 9.10.3. The first build may download

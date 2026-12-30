@@ -22,6 +22,16 @@ extra-source-files:
     README.md
     docs/filing-ergonomics.md
     docs/filing-field-test.md
+    docs/mockup-languages.md
+    docs/mockups/README.md
+    docs/mockups/filings.salt
+    docs/mockups/filings.scxml
+    docs/mockups/filings.tui.yaml
+    docs/mockups/mono/find.yaml
+    docs/mockups/no-match.png
+    docs/mockups/salt.png
+    docs/mockups/traces.json
+    docs/mockups/wide.png
     package.yaml
     stack.yaml
     stack.yaml.lock

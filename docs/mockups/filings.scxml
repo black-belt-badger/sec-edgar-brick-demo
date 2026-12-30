@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Design experiment for four fixed rows. Events arrive after key decoding. -->
+<scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0"
+       name="FilingLookup" datamodel="ecmascript" initial="browse">
+  <datamodel>
+    <data id="query" expr="''"/>
+  </datamodel>
+  <state id="browse" initial="amendment">
+    <history id="returnRow" type="shallow">
+      <transition target="amendment"/>
+    </history>
+    <transition event="home" target="amendment"/>
+    <transition event="end" target="prior"/>
+    <transition event="escape" target="closed"/>
+    <transition event="char" cond="_event.data === 'q'" target="closed"/>
+    <transition event="char" cond="_event.data === '/'" target="find"/>
+    <state id="amendment">
+      <transition event="down" target="original"/>
+    </state>
+    <state id="original">
+      <transition event="up" target="amendment"/>
+      <transition event="down" target="current"/>
+    </state>
+    <state id="current">
+      <transition event="up" target="original"/>
+      <transition event="down" target="prior"/>
+    </state>
+    <state id="prior">
+      <transition event="up" target="current"/>
+    </state>
+  </state>
+  <!-- A speculative jump to the first exact form, not a persistent filter. -->
+  <state id="find" initial="editing">
+    <onexit><assign location="query" expr="''"/></onexit>
+    <transition type="internal" event="char" target="editing">
+      <assign location="query" expr="query + _event.data"/>
+    </transition>
+    <transition type="internal" event="backspace" target="editing">
+      <assign location="query" expr="query.slice(0, -1)"/>
+    </transition>
+    <transition event="escape" target="returnRow"/>
+    <transition event="enter" cond="query.toUpperCase() === '10-K/A'" target="amendment"/>
+    <transition event="enter" cond="query.toUpperCase() === '10-K'" target="original"/>
+    <transition event="enter" cond="query.toUpperCase() === '8-K'" target="current"/>
+    <transition type="internal" event="enter" target="noMatch"/>
+    <state id="editing"/>
+    <state id="noMatch"/>
+  </state>
+  <final id="closed"/>
+</scxml>

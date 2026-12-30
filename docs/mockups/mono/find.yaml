@@ -1,0 +1,31 @@
+kind: screen
+id: find-form
+archetype: hybrid
+title: Example Co filings
+purpose: Jump to the first exact form without losing the previous selection
+regions:
+  - {id: region_a, type: region_a, role: "Offline sample, CIK 0000000042"}
+  - {id: region_b, type: region_b, role: Find first exact form}
+  - {id: footer, type: footer, role: Commands}
+components:
+  - id: filings
+    type: summary
+    region: region_a
+    purpose: Filing order with the original selected
+    items:
+      - "10-K/A   2025-12-03   0000000099-25-000018"
+      - "10-K     2025-11-14   0000000099-25-000017"
+      - "8-K      2025-11-06   0000000099-25-000016"
+      - "10-K     2024-11-15   0000000099-24-000011"
+  - {id: query, type: input, region: region_b, purpose: Edit the form code}
+  - {id: message, type: status, region: region_b, purpose: No exact match in this sample}
+actions:
+  - {id: find, label: Find first, target: query, kind: selection_local}
+  - {id: cancel, label: Cancel, target: query, kind: workflow}
+focus: {default_target: query, focus_order: [query]}
+transitions: []
+footer_keys:
+  bindings:
+    - {key: Enter, label: Find first, scope: finder}
+    - {key: Backspace, label: Erase, scope: finder}
+    - {key: Esc, label: Cancel, scope: finder}
