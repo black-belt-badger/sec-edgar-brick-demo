@@ -147,4 +147,6 @@ player. It checks the visible accession, focus, draft, miss feedback and
 exit at 40×10, 80×16 and 132×15. Run `npm --prefix mockup test` for the
 mockup’s own contract and snapshot tests.
 
+The pure suite keeps `checkStep` beside the archived trace format. It decodes each key and expected leaf, observes the draft, and checks when selection must survive Find or quit. The paste assertions use the same local browser directly. `foldM` already handles the shared work of sequencing keys. [Pure test comparison](https://github.com/black-belt-badger/tui-mockup-kit/blob/b7672056bef724439911a272bf77e6bde03a5163/README.md#pure-haskell-reducer-tests)
+
 [Setup and terminal playback ownership](docs/binding-manifest.md#ownership-of-setup-and-terminal-playback) covers the shared launcher, local defaults and cross-demo test command.
