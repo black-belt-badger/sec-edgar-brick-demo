@@ -272,3 +272,20 @@ The terminal test sources `test/tmux.sh` from the installed kit. The kit starts 
 ## JavaScript player tests
 
 The kit checks viewport selection across authored boundaries, projection without session changes, unmapped input and independent sessions. Its test helpers load the board named by the manifest, check exact viewport and monochrome cells, and compare projections with independently compiled Studio snapshots. The filing tests select the eight reviewed snapshots and check filing order, accession numbers, filenames, lookup input, cancellation, colors and contrast. The same traces run against the original and generated boards. Run both layers with `npm --prefix mockup test` after setup.
+
+### Paste in Browse and Find
+
+The four Browse scenes ignore paste, including `q/`. Editing and NoMatch use
+the manifest’s text fallback. Their chart and the native browser accept ASCII
+letters, digits, space, slash and hyphen up to 20 characters including the
+existing draft. An accepted character clears the miss and returns to Editing.
+Rejected input leaves the draft and selection alone. Enter submits only when
+pressed as a key. The native adapter unpacks Vty’s bytes with ByteString.Char8;
+the form’s ASCII filter excludes non-ASCII bytes.
+
+The terminal tests paste into a miss on the second filing, including a slash,
+space, punctuation, non-ASCII text, controls and more characters than fit.
+They check the resulting draft and the filing that remains selected. Run
+`bash mockup/terminal-test.sh --generated` and `node mockup/brick-traces.mjs`.
+The shared tests cover marker handling, dispatch and native byte delivery.
+[Kit paste contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/e981da42e769e226e9c8b5475718761ef61f322b/README.md#bracketed-paste-from-the-terminal-to-the-app)

@@ -64,6 +64,17 @@ await runBrick(80, 16, async ({ waitFor, sendKey, paste, resize, waitForExit }) 
   sendKey('down');
   sendKey('/');
   sendKey('tab');
+  sendKey('q');
+  sendKey('enter');
+  await waitFor(frame => assert.match(frame, /No exact match/), 'Find miss');
+  paste('/ A-\x03\t\nκ!12345678901234567890');
+  await waitFor(frame => {
+    assert.match(frame, /Form  q\/ A-123456789012345│/);
+    assert.match(frame, /0000000099-25-000017/);
+    assert.doesNotMatch(frame, /No exact match/);
+  }, 'paste edits the miss up to the field limit');
+  sendKey('escape');
+  sendKey('/');
   paste('8-!k');                       // Find accepts only form characters
   await waitFor(frame => assert.match(frame, /Form  8-k│/), 'filtered paste in Find');
   resize(30, 8);

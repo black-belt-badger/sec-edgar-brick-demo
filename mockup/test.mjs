@@ -75,6 +75,18 @@ for (const [name, steps] of Object.entries(traces)) {
   });
 }
 
+test('paste after a Find miss preserves the filing and respects the remaining space', async t => {
+  const s = await start(t);
+  for (const key of ['down', '/', 'q', 'enter']) await press(s, key);
+  for (const c of '!κ\t\n') await press(s, c, { paste: true });
+  assert.equal(s.activeStateIds().at(-1), 'noMatch');
+  assert.deepEqual(s.snapshot(), { query: 'q', selected: 'original' });
+
+  for (const c of '/ A-12345678901234567890') await press(s, c, { paste: true });
+  assert.equal(s.activeStateIds().at(-1), 'editing');
+  assert.deepEqual(s.snapshot(), { query: 'q/ A-123456789012345', selected: 'original' });
+});
+
 test('live projections reproduce the eight reviewed Studio snapshots', async t => {
   const s = await start(t);
   function compare(name) {

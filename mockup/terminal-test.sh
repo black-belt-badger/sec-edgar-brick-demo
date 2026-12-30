@@ -18,9 +18,12 @@ terminal_wait_for 'Selected   10-K ' 'Annual report   /   Period ended 2025-09-3
 paste_text 'q'
 send_keys / q Enter
 terminal_wait_for 'No exact match'
+# The existing q counts towards the 20 characters. Controls never submit or quit.
+paste_text $'/ A-\003\t\nκ!12345678901234567890'
+terminal_wait_for 'q/ A-123456789012345│'
 resize_preview 40 10
 terminal_wait_for 'Backspace erase'
-terminal_wait_for 'q│'
+terminal_wait_for 'q/ A-123456789012345│'
 send_keys Escape
 terminal_wait_for 'Primary   annual-2025.htm'
 send_keys /
