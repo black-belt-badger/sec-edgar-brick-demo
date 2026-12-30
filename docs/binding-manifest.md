@@ -544,7 +544,7 @@ passed all six filing scenarios at three sizes in color and with `NO_COLOR=1`
 
 ## Inherited SIGHUP in both PTY close orders
 
-Stack and npm pin `tui-mockup-kit` at `ea7f8b930bbd451b8073a481943fb0fefa7ebade`.
+The inherited-policy tests used `tui-mockup-kit` at `ea7f8b930bbd451b8073a481943fb0fefa7ebade`.
 On Linux 6.12.122, the installed `sec-edgar-brick-demo --browse`
 entered Find (`Esc cancel`) on separate 132×20 input and output PTYs.
 GNU `env` set the child's SIGHUP policy before exec. The parent tested stdin-first
@@ -573,3 +573,38 @@ passed the Haskell tests and built the source distribution. `npm --prefix mockup
 and `bash mockup/terminal-test.sh --generated` passed. Against the generated
 reference, `node mockup/brick-traces.mjs` passed in color and with `NO_COLOR=1`
 for all six filing scenarios at 40×10, 80×16 and 132×15 (36 comparisons).
+
+## Caller-installed SIGHUP handler
+
+Stack and npm pin `tui-mockup-kit` at `bd38204140ed5aed6ef30bae5689ca4ecffbab18`.
+On Linux 6.12.122, the PTY supervisor drove `sec-edgar-brick-demo --browse`
+to Find (`Esc cancel`) before disconnecting separate 132×20 input and output PTYs.
+
+A caught signal handler resets on exec. For the custom-handler trials, a
+temporary threaded build used the kit's `observeCustomCaller` around this demo's
+`Main.main` in the same process (`-main-is Caller.main`). It used the real CLI
+argument, application code and pinned Brick runner. The caller installed its
+Haskell `Catch` before terminal takeover. A separate socket let the supervisor
+close the second master while the caller was in its outer `finally`.
+[Kit caller fixture](https://github.com/black-belt-badger/tui-mockup-kit/blob/bd38204140ed5aed6ef30bae5689ca4ecffbab18/brick/test/PasteProbe.hs) · [PTY assertions](https://github.com/black-belt-badger/tui-mockup-kit/blob/bd38204140ed5aed6ef30bae5689ca4ecffbab18/test/terminal-loss.rb)
+
+| First master closed | Observed delivery | Normal exit 129 |
+|---|---|---:|
+| Controlling PTY | Brick consumed the kernel HUP. A fresh HUP in caller cleanup reached the restored callback exactly once. | 80/80 |
+| Other PTY | Closing the controlling master during caller cleanup delivered the kernel HUP to the callback exactly once. A blocked HUP stayed pending until the caller unblocked it. | 80/80 |
+
+Each row covers stdin or stdout as the controlling terminal, SIGHUP blocked
+or unblocked, and 20 repetitions per combination. The caller's full signal
+mask matched before takeover, on entry to cleanup and after the second close.
+SIGUSR2 stayed blocked as a check on an unrelated mask bit. The parent
+confirmed `WIFEXITED` and code 129 in all 160 trials. The installed binary
+also passed 80 back-to-back disconnects with its ordinary signal policy, in
+both close orders with either controlling terminal. Every wait finished within
+the eight-second deadline.
+
+`bash ci/verify.sh` regenerated the layout, SCXML, binding manifest and user
+guide byte-for-byte, passed the Haskell tests and built the source distribution.
+`npm --prefix mockup test` and `bash mockup/terminal-test.sh --generated` passed.
+`node mockup/brick-traces.mjs` and its `NO_COLOR=1` run compared
+all six filing scenarios at 40×10, 80×16 and 132×15 with
+the generated reference. All 36 comparisons passed.
