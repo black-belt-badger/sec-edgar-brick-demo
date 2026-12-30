@@ -35,6 +35,14 @@ counter i = show (i+1) ++ " of " ++ show (length sample)
 listTitle :: Int -> String
 listTitle i = " Filings   /   " ++ counter i ++ " "
 
+formTitle :: Form -> String
+formTitle Annual = "Annual report"
+formTitle Amendment = "Amendment"
+formTitle Current = "Current report"
+
+formExamples :: String
+formExamples = "Try " ++ formCode Annual ++ ", " ++ formCode Amendment ++ " or " ++ formCode Current ++ "."
+
 primaryText :: Filing -> String
 primaryText r = maybe (paint Unavailable s) (const s) (primary r)
   where s = value r document
@@ -51,8 +59,15 @@ detail :: Filing -> [String]
 detail r = map text [pad 11 (formCode (form r)) ++ "Filed " ++ filed r ++ "     " ++ report r,
                      "Accession  " ++ reference r, "Primary    " ++ primaryText r]
 
+comparisonTitle :: Filing -> String
+comparisonTitle r = " " ++ formTitle (form r) ++ "   /   " ++ dateLabel ++ " "
+  where
+    dateLabel = case reportingDate r of
+      PeriodEnd d -> "Period ended " ++ d
+      EventDate _ -> report r
+
 comparison :: Filing -> Filing -> String
-comparison a b = "{title: " ++ quote (" " ++ report a ++ " ") ++ ", content: " ++ pairContent a b ++ "}"
+comparison a b = "{title: " ++ quote (comparisonTitle a) ++ ", content: " ++ pairContent a b ++ "}"
 
 pairContent :: Filing -> Filing -> String
 pairContent a b =
@@ -88,10 +103,10 @@ board :: String
 board = unlines $
   [ "# Generated from design/Model.hs. Change the Haskell source and regenerate." ] ++
   boardHeader "EDGAR / generated sample" theme (Viewport 80 16) 2 48 ++
-  concat [normal name i (" " ++ counter i ++ " / " ++ formCode (form r) ++ " ") (detail r) browse
+  concat [normal name i (" " ++ counter i ++ "   /   " ++ formTitle (form r) ++ " ") (detail r) browse
          | (i,(name,r)) <- numbered] ++
   concat [normal (if failed then "noMatch" else "editing") index " Find first exact form "
-          [input failed, text (if failed then miss else "Type the form code including any slash.")] findForm
+          [input failed, text (if failed then miss else formExamples ++ " The list stays in filing order.")] findForm
          | failed <- [False,True]] ++
   verticalFrame "wide" (Just (Viewport 132 15)) ++
   [ "        - *header", "        - type: horizontal", "          id: split"
@@ -102,7 +117,7 @@ board = unlines $
   , "                - *labels", "                - " ++ list False index
   , "            - type: pane", "              id: comparison", "              flex: 1"
   , "              border: single", "              padding: [1, 2]"
-  , "              title: " ++ quote (" " ++ report a ++ " ")
+  , "              title: " ++ quote (comparisonTitle a)
   , "              content: " ++ pairContent a b
   , "        - " ++ footer browse
   ] ++ frameHeader "compact" (Just (Viewport 40 10)) ++
@@ -114,8 +129,7 @@ board = unlines $
   [ "    " ++ name ++ ": " ++ (if i == index then "*card" else array (compact i r))
   | (i,(name,r)) <- numbered ] ++
   [ "  compactFind:", "    - {spacer: true}", "    - " ++ text "Find first exact form", "    - " ++ input False
-  , "    - {id: hint, text: " ++ quote ("Try " ++ formCode Annual ++ ", " ++ formCode Amendment ++
-                                        " or " ++ formCode Current ++ ".") ++ "}"
+  , "    - {id: hint, text: " ++ quote formExamples ++ "}"
   , "    - " ++ text (keys [bnd | bnd@(Bind _ cmd) <- findForm, primaryKey cmd])
   , "    - " ++ text (keys [bnd | bnd@(Bind _ Cancel) <- findForm])
   , "  miss: " ++ quote miss ]

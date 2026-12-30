@@ -22,7 +22,7 @@ states:
           flex: 1
           border: single
           padding: [0, 1]
-          title: ' 1 of 4 / 10-K/A '
+          title: ' 1 of 4   /   Amendment '
           content: [{text: '10-K/A     Filed 2025-12-03     Period end 2025-09-30'}, {text: 'Accession  0000000099-25-000018'}, {text: 'Primary    amend-2025.htm'}]
         - {type: bar, id: keys, height: 1, left: ' Up previous  Down next  Home first  End last  / find form  q quit  Esc quit'}
   - name: original
@@ -43,7 +43,7 @@ states:
           flex: 1
           border: single
           padding: [0, 1]
-          title: ' 2 of 4 / 10-K '
+          title: ' 2 of 4   /   Annual report '
           content: [{text: '10-K       Filed 2025-11-14     Period end 2025-09-30'}, {text: 'Accession  0000000099-25-000017'}, {text: 'Primary    annual-2025.htm'}]
         - {type: bar, id: keys, height: 1, left: ' Up previous  Down next  Home first  End last  / find form  q quit  Esc quit'}
   - name: current
@@ -64,7 +64,7 @@ states:
           flex: 1
           border: single
           padding: [0, 1]
-          title: ' 3 of 4 / 8-K '
+          title: ' 3 of 4   /   Current report '
           content: [{text: '8-K        Filed 2025-11-06     Event date 2025-11-05'}, {text: 'Accession  0000000099-25-000016'}, {text: 'Primary    [fg:warning]unavailable in this sample[/fg]'}]
         - {type: bar, id: keys, height: 1, left: ' Up previous  Down next  Home first  End last  / find form  q quit  Esc quit'}
   - name: prior
@@ -85,7 +85,7 @@ states:
           flex: 1
           border: single
           padding: [0, 1]
-          title: ' 4 of 4 / 10-K '
+          title: ' 4 of 4   /   Annual report '
           content: [{text: '10-K       Filed 2024-11-15     Period end 2024-09-30'}, {text: 'Accession  0000000099-24-000011'}, {text: 'Primary    annual-2024.htm'}]
         - {type: bar, id: keys, height: 1, left: ' Up previous  Down next  Home first  End last  / find form  q quit  Esc quit'}
   - name: editing
@@ -107,7 +107,7 @@ states:
           border: single
           padding: [0, 1]
           title: ' Find first exact form '
-          content: [{input: {label: Form, width: 24, focused: true, value: ''}}, {text: 'Type the form code including any slash.'}]
+          content: [{input: {label: Form, width: 24, focused: true, value: ''}}, {text: 'Try 10-K, 10-K/A or 8-K. The list stays in filing order.'}]
         - {type: bar, id: keys, height: 1, left: ' Enter find first  Backspace erase  Esc cancel'}
   - name: noMatch
     layout:
@@ -154,7 +154,7 @@ states:
               flex: 1
               border: single
               padding: [1, 2]
-              title: ' Period end 2025-09-30 '
+              title: ' Annual report   /   Period ended 2025-09-30 '
               content: [{text: '[fg:accent]Selected[/fg]   10-K        Filed 2025-11-14'}, {text: 'Accession  0000000099-25-000017'}, {text: 'Primary    annual-2025.htm'}, {text: ' '}, {text: 'Same period   10-K/A      Filed 2025-12-03'}, {text: 'Accession  0000000099-25-000018'}, {text: 'Primary    amend-2025.htm'}, {text: ' '}, {text: 'The sample does not say what changed.'}]
         - {type: bar, id: keys, height: 1, left: ' Up previous  Down next  Home first  End last  / find form  q quit  Esc quit'}
   - name: compact
@@ -166,8 +166,8 @@ states:
       content: &card [{keepOnFind: true, text: 'EXAMPLE CO    CIK 0000000042'}, {keepOnFind: true, text: 'OFFLINE SAMPLE     2 of 4'}, {spacer: true}, {text: '[fg:accent]>[/fg] 10-K        Filed 2025-11-14'}, {text: '  Period end 2025-09-30'}, {keepOnFind: true, text: '  Accession 0000000099-25-000017'}, {text: '  Primary   annual-2025.htm'}, {spacer: true}, {text: 'Up previous  Down next  / find form'}, {text: 'q quit  Esc quit'}]
 player:
   comparisons:
-    original: {title: ' Period end 2025-09-30 ', content: [{text: '[fg:accent]Selected[/fg]   10-K        Filed 2025-11-14'}, {text: 'Accession  0000000099-25-000017'}, {text: 'Primary    annual-2025.htm'}, {text: ' '}, {text: 'Same period   10-K/A      Filed 2025-12-03'}, {text: 'Accession  0000000099-25-000018'}, {text: 'Primary    amend-2025.htm'}, {text: ' '}, {text: 'The sample does not say what changed.'}]}
-    amendment: {title: ' Period end 2025-09-30 ', content: [{text: '[fg:accent]Selected[/fg]   10-K/A      Filed 2025-12-03'}, {text: 'Accession  0000000099-25-000018'}, {text: 'Primary    amend-2025.htm'}, {text: ' '}, {text: 'Same period   10-K        Filed 2025-11-14'}, {text: 'Accession  0000000099-25-000017'}, {text: 'Primary    annual-2025.htm'}, {text: ' '}, {text: 'The sample does not say what changed.'}]}
+    original: {title: ' Annual report   /   Period ended 2025-09-30 ', content: [{text: '[fg:accent]Selected[/fg]   10-K        Filed 2025-11-14'}, {text: 'Accession  0000000099-25-000017'}, {text: 'Primary    annual-2025.htm'}, {text: ' '}, {text: 'Same period   10-K/A      Filed 2025-12-03'}, {text: 'Accession  0000000099-25-000018'}, {text: 'Primary    amend-2025.htm'}, {text: ' '}, {text: 'The sample does not say what changed.'}]}
+    amendment: {title: ' Amendment   /   Period ended 2025-09-30 ', content: [{text: '[fg:accent]Selected[/fg]   10-K/A      Filed 2025-12-03'}, {text: 'Accession  0000000099-25-000018'}, {text: 'Primary    amend-2025.htm'}, {text: ' '}, {text: 'Same period   10-K        Filed 2025-11-14'}, {text: 'Accession  0000000099-25-000017'}, {text: 'Primary    annual-2025.htm'}, {text: ' '}, {text: 'The sample does not say what changed.'}]}
   compact:
     amendment: [{keepOnFind: true, text: 'EXAMPLE CO    CIK 0000000042'}, {keepOnFind: true, text: 'OFFLINE SAMPLE     1 of 4'}, {spacer: true}, {text: '[fg:accent]>[/fg] 10-K/A      Filed 2025-12-03'}, {text: '  Period end 2025-09-30'}, {keepOnFind: true, text: '  Accession 0000000099-25-000018'}, {text: '  Primary   amend-2025.htm'}, {spacer: true}, {text: 'Up previous  Down next  / find form'}, {text: 'q quit  Esc quit'}]
     original: *card

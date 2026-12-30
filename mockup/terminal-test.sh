@@ -14,7 +14,7 @@ if [[ " $* " == *' --mono '* || -n ${NO_COLOR:-} ]]; then
   if [[ "$frame" == *$'\033['* ]]; then echo 'Styled cells in monochrome mode' >&2; exit 1; fi
 fi
 send_keys Down
-terminal_wait_for 'Selected   10-K '
+terminal_wait_for 'Selected   10-K ' 'Annual report   /   Period ended 2025-09-30'
 paste_text 'q'
 send_keys / q Enter
 terminal_wait_for 'No exact match'
@@ -32,12 +32,14 @@ terminal_wait_for 'Event date'
 resize_preview 30 8
 terminal_wait_for 'Resize to 40x10'
 resize_preview 80 16
-terminal_wait_for 'Primary    unavailable in this sample'
+terminal_wait_for 'Primary    unavailable in this sample' '3 of 4   /   Current report'
 send_keys End
 terminal_wait_for 'annual-2024.htm'
 send_keys Home
-terminal_wait_for 'amend-2025.htm'
-send_keys / 1 0 - k / a BSpace BSpace Enter
+terminal_wait_for 'amend-2025.htm' '1 of 4   /   Amendment'
+send_keys /
+terminal_wait_for 'Try 10-K, 10-K/A or 8-K. The list stays in filing order.'
+send_keys 1 0 - k / a BSpace BSpace Enter
 terminal_wait_for 'annual-2025.htm'
 send_keys q
 terminal_wait_for 'status=0'

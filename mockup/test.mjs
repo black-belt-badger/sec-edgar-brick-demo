@@ -12,15 +12,15 @@ const { start, press, project, screens, assertFrame, assertStudioSnapshot } =
 const read = file => readFileSync(new URL('../docs/mockups/' + file, import.meta.url), 'utf8');
 const traces = JSON.parse(read('traces.json'));
 const rows = {
-  amendment: ['1 of 4', '25-000018', 'amend-2025.htm'],
-  original: ['2 of 4', '25-000017', 'annual-2025.htm'],
-  current: ['3 of 4', '25-000016', 'unavailable'],
-  prior: ['4 of 4', '24-000011', 'annual-2024.htm'],
+  amendment: ['1 of 4', '25-000018', 'amend-2025.htm', 'Amendment'],
+  original: ['2 of 4', '25-000017', 'annual-2025.htm', 'Annual report'],
+  current: ['3 of 4', '25-000016', 'unavailable', 'Current report'],
+  prior: ['4 of 4', '24-000011', 'annual-2024.htm', 'Annual report'],
 };
 const sizes = [[40, 10], [80, 16], [132, 15]];
 
 function checkView(s, selected, leaf, query) {
-  const [count, serial, filename] = rows[selected];
+  const [count, serial, filename, formTitle] = rows[selected];
   const accession = '0000000099-' + serial;
   for (const [width, height] of sizes) {
     const { lines: grid } = assertFrame(s, width, height);
@@ -34,6 +34,13 @@ function checkView(s, selected, leaf, query) {
       assert.ok(marked[0].includes(accession), text);
     }
     if (leaf === selected) {
+      if (width > 40) {
+        const paired = leaf === 'amendment' || leaf === 'original';
+        const title = width === 132 && paired
+          ? formTitle + '   /   Period ended 2025-09-30'
+          : count + '   /   ' + formTitle;
+        assert.ok(text.includes(title), text);
+      }
       assert.ok(text.includes(count) && /q (or|quit) +Esc quit/.test(text), text);
       assert.ok(grid.find(line => line.includes('Primary')).includes(filename), text);
       assert.ok(grid.find(line => /Accession +[0-9]/.test(line)).includes(accession), text);
@@ -41,9 +48,9 @@ function checkView(s, selected, leaf, query) {
     } else {
       assert.ok(text.includes(query + '│') && text.includes('Esc cancel'), text);
       assert.equal(text.includes('No exact match'), leaf === 'noMatch');
-      if (width === 40) {
-        assert.equal(text.includes('Try 10-K, 10-K/A or 8-K.'), leaf === 'editing');
-      }
+      const examples = 'Try 10-K, 10-K/A or 8-K.';
+      const hint = width === 40 ? examples : examples + ' The list stays in filing order.';
+      assert.equal(text.includes(hint), leaf === 'editing', text);
       assert.doesNotMatch(text, /quit/);
     }
   }
