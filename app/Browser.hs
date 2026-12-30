@@ -3,11 +3,10 @@ module Browser (Browser, Mode(..), initial, selectedIndex, selectedRow, mode, pr
 
 import Data.Char (isAscii, isAlphaNum, toUpper)
 import Data.List (elemIndex)
-import Data.Maybe (listToMaybe)
 import Domain (Filing)
 import Interaction (firstMatches, rowBindings)
 import Model
-import TUI.Mockup.Binding (physicalName)
+import TUI.Mockup.Binding (lookupBinding, physicalName)
 
 data Mode = Browsing | Editing String | NoMatch String | Closed deriving (Eq, Show)
 data Browser = Browser { selectedIndex :: Int, mode :: Mode } deriving (Eq, Show)
@@ -20,16 +19,14 @@ selectedRow s = sample !! selectedIndex s
 
 press :: Browser -> String -> Browser
 press s key = case mode s of
-  Browsing -> maybe s (browseAction s) (binding (rowBindings (selectedIndex s)))
+  Browsing -> maybe s (browseAction s) (lookupBinding explicit (rowBindings (selectedIndex s)))
   Editing q -> findAction q
   NoMatch q -> findAction q
   Closed -> s
   where
-    binding :: [Binding m] -> Maybe (Command m)
-    binding bs = listToMaybe [cmd | Bind k cmd <- bs, explicit k]
     explicit FormText = False
     explicit k = physicalName k == key
-    findAction q = case binding findForm of
+    findAction q = case lookupBinding explicit findForm of
       Just Submit -> case lookup (map toUpper q) firstMatches >>= (`elemIndex` map fst sample) of
         Just i -> Browser i Browsing
         Nothing -> s { mode = NoMatch q }
