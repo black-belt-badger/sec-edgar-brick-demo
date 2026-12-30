@@ -2,6 +2,8 @@
 
 ## Parked on 31 December 2026
 
+[Resume the 8-K filing field test (SEC/EDGAR #76)](https://github.com/black-belt-badger/sec-edgar-brick-demo/issues/76)
+
 We integrated an offline filing browser in [PR #73](https://github.com/black-belt-badger/sec-edgar-brick-demo/pull/73). Its six Browse and Find scenarios passed 36 comparisons between Brick and the generated player across three terminal sizes in colour and monochrome. The four synthetic filings let a reader compare an amendment with its original and see when a primary document is unavailable.
 
 The Haskell model supplies the bindings for both implementations. Playing the same tasks in each caught missing form examples and filing titles that a successful build alone could miss. We have checked behavioral agreement. Whether Find is easy for a finance professional to discover is still an open question.
